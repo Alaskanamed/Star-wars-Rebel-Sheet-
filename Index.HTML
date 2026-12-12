@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Star Wars RPG — Character Sheet (Attached Talents &amp; Arena Deck v26)</title>
+<style>
+  :root {
+    --bg-page: #11151c;
+    --sheet-bg: #f6f3ec;
+    --panel-bg: #ffffff;
+    --panel-alt: #ece7dc;
+    --ink: #171c24;
+    --muted: #525c6a;
+    --accent: #1e4d6b;
+    --accent-soft: #dce8f0;
+    --crimson: #8b2635;
+    --gold: #8c6219;
+    --border: #28313f;
+    --border-light: #b8b2a6;
+    --ability-green: #2d8a4e;
+    --ability-green-dark: #1d5e34;
+    --proficiency-yellow: #f0b917;
+    --proficiency-yellow-dark: #9e7400;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg-page);
+    color: var(--ink);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 20px;
+    line-height: 1.3;
+  }
+
+  .sheet {
+    max-width: 1380px;
+    margin: 0 auto;
+    background: var(--sheet-bg);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Top Header */
+  .sheet-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .title-group h1 {
+    font-size: 1.32rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title-group p {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .tool-btn {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+  }
+
+  .tool-btn.secondary {
+    background: #3d4856;
+  }
+
+  .tool-btn.danger {
+    background: var(--crimson);
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1 1 640px;
+    justify-content: flex-end;
+  }
+
+  .field-box {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 8px;
+    min-width: 130px;
+    flex: 1 1 135px;
+  }
+
+  .field-box label {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .field-box input,
+  .field-box select {
+    width: 100%;
+    border: none;
+    border-bottom: 1px dashed var(--border-light);
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+  }
+
+  /* Top Hero Band: Portrait on Left + Soak, Defense, Wounds, Strain on Right */
+  .top-hero-band {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.45fr);
+    gap: 14px;
+    margin-bottom: 12px;
+    align-items: stretch;
+  }
+
+  .portrait-frame {
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .portrait-label {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .portrait-dropzone {
+    width: 100%;
+    min-height: 135px;
+    border: 2px dashed var(--border-light);
+    border-radius: 4px;
+    background: var(--panel-alt);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .portrait-dropzone img {
+    max-width: 100%;
+    max-height: 155px;
+    object-fit: contain;
+    display: none;
+    border-radius: 3px;
+  }
+
+  .portrait-dropzone.has-image img {
+    display: block;
+  }
+
+  .portrait-dropzone.has-image .placeholder-text {
+    display: none;
+  }
+
+  .placeholder-text {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .portrait-controls {
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+  }
+
+  .portrait-controls button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .portrait-controls button.clear-btn {
+    background: var(--crimson);
+  }
+
+  .vitals-panel {
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .vitals-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 4px;
+  }
+
+  .vitals-header span.formula-note {
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: none;
+  }
+
+  .vitals-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .vital-card {
+    background: var(--panel-alt);
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 7px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .vital-card .vital-title {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .vital-computed-value {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--accent);
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    padding: 4px 5px;
+    line-height: 1.2;
+  }
+
+  .vital-breakdown {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+
+  .vital-current-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .vital-current-row input {
+    width: 44px;
+    border: none;
+    border-bottom: 1px dashed var(--border);
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--crimson);
+    background: #ffffff;
+    border-radius: 2px;
+    padding: 1px 2px;
+    outline: none;
+  }
+
+  /* Characteristics Bar */
+  .characteristics-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .char-card {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .char-card label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .char-card input {
+    width: 46px;
+    height: 32px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ink);
+    background: var(--accent-soft);
+    outline: none;
+  }
+
+  .char-card span.abbr {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Main Body Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(560px, 2.15fr) minmax(275px, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .left-work-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .weapons-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .slot-box {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .slot-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .slot-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+
+  .hp-badge {
+    background: #fbf4e4;
+    color: var(--gold);
+    border: 1px solid #d4b26a;
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+
+  .item-select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--panel-alt);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 5px 6px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .item-select:focus {
+    border-color: var(--accent);
+    background: #ffffff;
+  }
+
+  .linked-skill-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 4px 7px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .linked-skill-bar.unassigned {
+    background: #f1efe9;
+    border-color: var(--border-light);
+    color: var(--muted);
+  }
+
+  .linked-pool-dice {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .mini-die-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+  }
+
+  .boost-pill {
+    background: #2f75b5;
+    color: #ffffff;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 0.61rem;
+    font-weight: 800;
+  }
+
+  .weapon-notes-readout {
+    background: #f8f6f1;
+    border: 1px solid var(--border-light);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 3px;
+    padding: 6px 8px;
+    font-size: 0.71rem;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .weapon-notes-title {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .weapon-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .weapon-metric-pill {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-size: 0.68rem;
+  }
+
+  .weapon-metric-pill strong {
+    color: var(--accent);
+  }
+
+  .weapon-props-line {
+    font-size: 0.69rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .weapon-props-line strong {
+    color: var(--gold);
+  }
+
+  .item-stats-line {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: #f8f6f1;
+    border-left: 3px solid var(--accent);
+    padding: 4px 6px;
+    border-radius: 2px;
+  }
+
+  .slot-box textarea.card-notes {
+    width: 100%;
+    resize: none;
+    border: 1px solid var(--border-light);
+    background: #ffffff;
+    border-radius: 3px;
+    padding: 4px 6px;
+    font-size: 0.69rem;
+    color: var(--ink);
+    height: 30px;
+    outline: none;
+  }
+
+  .dice-legend {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+
+  /* Four Talent Boxes Right Under Weapons */
+  .talents-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .talent-box {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .talent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .talent-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 0.56rem;
+    font-weight: 800;
+  }
+
+  .talent-mech-desc {
+    background: #f8f6f1;
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--gold);
+    border-radius: 3px;
+    padding: 5px 6px;
+    font-size: 0.67rem;
+    line-height: 1.28;
+    color: var(--ink);
+    min-height: 44px;
+  }
+
+  .full-desc-box {
+    margin-top: 4px;
+    background: #f8f6f1;
+    border: 1px solid var(--border-light);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .full-desc-title {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  /* 2x2 Skill Stacks */
+  .skills-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .skill-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .skill-category-box {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .skill-category-header {
+    background: var(--accent);
+    color: #ffffff;
+    padding: 6px 9px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .skill-category-header span.scale-hint {
+    font-size: 0.62rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .skill-list {
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .skill-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 4px;
+    border-bottom: 1px dotted var(--border-light);
+    font-size: 0.73rem;
+    border-radius: 3px;
+    transition: background 0.15s ease;
+  }
+
+  .skill-row:last-child {
+    border-bottom: none;
+  }
+
+  .skill-row.equipped-linked {
+    background: #e6f1f8;
+    border-left: 3px solid var(--accent);
+  }
+
+  .skill-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .career-check {
+    width: 12px;
+    height: 12px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .skill-label {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .equipped-weapon-tag {
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #ffffff;
+    background: var(--accent);
+    border-radius: 3px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .char-tag {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    background: #fbf4e4;
+    border: 1px solid #dec28a;
+    border-radius: 3px;
+    padding: 0 3px;
+    flex-shrink: 0;
+  }
+
+  .rank-dice-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .die-btn {
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+    user-select: none;
+  }
+
+  .die-btn:hover {
+    transform: scale(1.14);
+  }
+
+  .die-btn svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .die-btn .die-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .die-btn.inactive-pool .die-num {
+    color: #4f5866;
+  }
+
+  .die-btn.ability .die-num {
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+  }
+
+  .die-btn.proficiency .die-num {
+    color: #1b1600;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  /* Armor & Equipment Row Placed Underneath the Skills */
+  .armor-equipment-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Right Column: Hard Point Mod Bays */
+  .right-mod-column {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .side-heading {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    padding: 2px 4px;
+    border-bottom: 1.5px solid var(--accent);
+  }
+
+  .mod-parent-card {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mod-parent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 4px;
+  }
+
+  .mod-slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .mod-slot-row {
+    background: var(--panel-alt);
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .mod-slot-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.63rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .mod-select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 3px 5px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .mod-effect-text {
+    font-size: 0.66rem;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .empty-mod-note {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-style: italic;
+    padding: 4px 2px;
+  }
+
+  @media (max-width: 1080px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+    .right-mod-column {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .side-heading {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .top-hero-band,
+    .weapons-row,
+    .skills-2x2,
+    .armor-equipment-row,
+    .right-mod-column {
+      grid-template-columns: 1fr;
+    }
+    .vitals-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .characteristics-bar {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media print {
+    @page {
+      size: letter portrait;
+      margin: 0.25in;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      background: #ffffff;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Preserve the exact on-screen visual appearance while scaling proportionally
+       so Header, Portrait + Combat Vitals, Characteristics, Weapons, and Skills fit cleanly on Page 1 */
+    .sheet {
+      box-shadow: none;
+      border: 2px solid var(--border);
+      max-width: 100%;
+      width: 100%;
+      padding: 8px 10px;
+      zoom: 0.72;
+    }
+
+    .portrait-controls,
+    .toolbar-actions {
+      display: none !important;
+    }
+
+    .sheet-header {
+      padding-bottom: 6px;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .top-hero-band {
+      grid-template-columns: 240px 1fr;
+      gap: 8px;
+      margin-bottom: 7px;
+      break-inside: avoid;
+    }
+
+    .portrait-frame {
+      padding: 6px;
+    }
+
+    .portrait-dropzone {
+      min-height: 92px;
+      padding: 4px;
+    }
+
+    .portrait-dropzone img {
+      max-height: 105px;
+    }
+
+    .vitals-panel {
+      padding: 6px 8px;
+      gap: 5px;
+    }
+
+    .vitals-strip {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .vital-card {
+      padding: 5px 4px;
+    }
+
+    .characteristics-bar {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+      break-inside: avoid;
+    }
+
+    .char-card {
+      padding: 4px 4px;
+    }
+
+    .main-grid {
+      display: block;
+    }
+
+    .left-work-area {
+      gap: 7px;
+    }
+
+    .talents-row {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      break-inside: avoid;
+    }
+
+    .talent-box {
+      padding: 5px 6px;
+      gap: 3px;
+    }
+
+    .talent-mech-desc {
+      padding: 3px 5px;
+      min-height: 30px;
+      font-size: 0.64rem;
+    }
+
+    .weapons-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      break-inside: avoid;
+    }
+
+    .slot-box {
+      padding: 6px 8px;
+      gap: 4px;
+    }
+
+    .slot-box textarea.card-notes {
+      height: 22px;
+      padding: 2px 5px;
+    }
+
+    .dice-legend {
+      padding: 4px 8px;
+      break-inside: avoid;
+    }
+
+    .skills-2x2 {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      break-inside: avoid;
+    }
+
+    .skill-stack {
+      gap: 7px;
+    }
+
+    .skill-category-header {
+      padding: 4px 7px;
+    }
+
+    .skill-list {
+      padding: 4px 6px;
+      gap: 2px;
+    }
+
+    .skill-row {
+      padding: 1.5px 3px;
+    }
+
+    /* Page 2: Armor, Equipment & Hard Point Mod Bays */
+    .armor-equipment-row {
+      break-before: page;
+      page-break-before: always;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 0;
+      break-inside: avoid;
+    }
+
+    .right-mod-column {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      break-inside: avoid;
+    }
+
+    .side-heading {
+      grid-column: 1 / -1;
+    }
+
+    .mod-parent-card {
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <!-- Top Header -->
+    <header class="sheet-header">
+      <div class="title-group">
+        <h1>Star Wars RPG — Character Sheet</h1>
+        <div class="toolbar-actions">
+          <button type="button" class="tool-btn" onclick="exportCharacterJSON()">Save Sheet (.json)</button>
+          <button type="button" class="tool-btn secondary" onclick="document.getElementById('json-load-input').click()">Load Sheet (.json)</button>
+          <button type="button" class="tool-btn danger" onclick="resetSheet()">Reset</button>
+          <input type="file" id="json-load-input" accept=".json,application/json" style="display: none;" />
+        </div>
+      </div>
+      <div class="meta-strip">
+        <div class="field-box">
+          <label for="char-name">Character Name</label>
+          <input id="char-name" data-save="charName" type="text" />
+        </div>
+        <div class="field-box">
+          <label for="char-archetype">Archetype</label>
+          <select id="char-archetype" data-save="archetype">
+            <option value="">Select...</option>
+            <option value="Padawan">Padawan</option>
+            <option value="Droid">Droid</option>
+          </select>
+        </div>
+        <div class="field-box" id="arena-obligation-panel" style="flex: 2 1 320px; background: #fbf8f1; border-color: var(--border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+            <label for="char-obligation" style="margin-bottom: 0; color: var(--crimson);">Justinian's Syndicate</label>
+            <span style="font-size: 0.65rem; font-weight: 800; color: var(--accent);" id="debt-balance-display">Debt Owed: 0 cr</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1.35fr 1fr 0.85fr; gap: 6px; align-items: stretch;">
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 4px;">
+              <input id="char-obligation" data-save="obligation" type="text" placeholder="Justinian's Syndicate" />
+              <div style="display: flex; gap: 4px; align-items: center;">
+                <input id="debt-payoff-input" type="number" min="0" step="100" placeholder="Pay cr..." style="width: 78px; font-size: 0.72rem; padding: 2px 4px; border: 1px solid var(--border-light); border-radius: 3px; background: #fff;" />
+                <button type="button" class="tool-btn" style="padding: 2px 6px; font-size: 0.64rem;" onclick="applyDebtPayment()">Pay Debt</button>
+              </div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 4px; padding: 4px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center;">
+              <div style="font-size: 0.58rem; font-weight: 800; text-transform: uppercase; color: var(--muted);">Debt Owed</div>
+              <div id="debt-owed-box-val" style="font-size: 0.96rem; font-weight: 900; color: var(--accent); line-height: 1.2;">0 cr</div>
+              <div id="debt-owed-sub" style="font-size: 0.54rem; font-weight: 700; color: var(--muted); line-height: 1.1;">Arena purchases add debt</div>
+            </div>
+            <div style="background: #fff5f6; border: 1px solid var(--crimson); border-radius: 4px; padding: 4px 5px; text-align: center; display: flex; flex-direction: column; justify-content: center;">
+              <div style="font-size: 0.56rem; font-weight: 800; text-transform: uppercase; color: var(--crimson);">Bounty Rating</div>
+              <div id="bounty-rating-val" style="font-size: 1rem; font-weight: 900; color: var(--crimson); line-height: 1.15;">0</div>
+              <div id="bounty-payoff-sub" style="font-size: 0.53rem; font-weight: 700; color: var(--muted); line-height: 1.1;">Debt: 0 cr (+1/10k)</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Right Under Character Name: Picture + Soak, Defense, Wounds, Strain -->
+    <section class="top-hero-band" aria-label="Portrait and Core Vitals">
+      <div class="portrait-frame">
+        <div class="portrait-label">
+          <span>Character Picture / Portrait</span>
+          <span>Click to Upload</span>
+        </div>
+        <div class="portrait-dropzone" id="portrait-dropzone" onclick="document.getElementById('portrait-input').click()">
+          <img id="portrait-preview" alt="Character portrait preview" />
+          <div class="placeholder-text">
+            <strong>Drop or Click to Attach Picture</strong><br />
+            Character art, droid frame, or token
+          </div>
+        </div>
+        <input type="file" id="portrait-input" accept="image/*" style="display: none;" />
+        <div class="portrait-controls">
+          <button type="button" onclick="document.getElementById('portrait-input').click()">Choose Picture</button>
+          <button type="button" class="clear-btn" onclick="clearPortrait()">Clear</button>
+        </div>
+      </div>
+
+      <div class="vitals-panel">
+        <div class="vitals-header">
+          <span>Combat Vitals &amp; Thresholds</span>
+          <span class="formula-note">HP = 10 + BR + Talents • Strain = 10 + Talents + WP</span>
+        </div>
+        <div class="vitals-strip" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="vital-card">
+            <span class="vital-title">Soak</span>
+            <div class="vital-computed-value" id="vital-soak-val">2</div>
+            <div class="vital-breakdown" id="vital-soak-sub">BR 2 + Armor 0</div>
+            <div class="vital-current-row">&nbsp;</div>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">Defenses</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%;">
+              <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 4px; padding: 4px 3px;">
+                <div style="font-size: 0.56rem; font-weight: 800; text-transform: uppercase; color: var(--muted);">Ranged Def</div>
+                <div style="font-size: 1.05rem; font-weight: 900; color: var(--accent); line-height: 1.2;" id="vital-def-ranged-val">0</div>
+                <div style="font-size: 0.54rem; font-weight: 700; color: var(--muted); line-height: 1.15;" id="vital-def-ranged-sub">R 0 + M 0</div>
+              </div>
+              <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 4px; padding: 4px 3px;">
+                <div style="font-size: 0.56rem; font-weight: 800; text-transform: uppercase; color: var(--muted);">Melee Def</div>
+                <div style="font-size: 1.05rem; font-weight: 900; color: var(--accent); line-height: 1.2;" id="vital-def-melee-val">0</div>
+                <div style="font-size: 0.54rem; font-weight: 700; color: var(--muted); line-height: 1.15;" id="vital-def-melee-sub">M 0 + M 0</div>
+              </div>
+            </div>
+            <div class="vital-current-row">&nbsp;</div>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">Wounds</span>
+            <div class="vital-computed-value" id="vital-wounds-thresh">12</div>
+            <div class="vital-breakdown" id="vital-wounds-sub">10 + BR 2 + Tal 0</div>
+            <div class="vital-current-row">
+              <label for="vital-wounds-cur">Taken:</label>
+              <input id="vital-wounds-cur" data-save="vital_wounds_cur" type="number" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="vital-card">
+            <span class="vital-title">Strain</span>
+            <div class="vital-computed-value" id="vital-strain-thresh">12</div>
+            <div class="vital-breakdown" id="vital-strain-sub">10 + Tal 0 + WP 2</div>
+            <div class="vital-current-row">
+              <label for="vital-strain-cur">Taken:</label>
+              <input id="vital-strain-cur" data-save="vital_strain_cur" type="number" min="0" value="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Underneath Picture & Vitals: Six Characteristics -->
+    <section class="characteristics-bar" aria-label="Character Characteristics">
+      <div class="char-card">
+        <label for="stat-BR">Brawn</label>
+        <input id="stat-BR" data-char="BR" data-save="stat_BR" type="number" min="1" max="6" value="2" />
+        <span class="abbr">BR</span>
+      </div>
+      <div class="char-card">
+        <label for="stat-AG">Agility</label>
+        <input id="stat-AG" data-char="AG" data-save="stat_AG" type="number" min="1" max="6" value="2" />
+        <span class="abbr">AG</span>
+      </div>
+      <div class="char-card">
+        <label for="stat-INT">Intellect</label>
+        <input id="stat-INT" data-char="INT" data-save="stat_INT" type="number" min="1" max="6" value="2" />
+        <span class="abbr">INT</span>
+      </div>
+      <div class="char-card">
+        <label for="stat-CUN">Cunning</label>
+        <input id="stat-CUN" data-char="CUN" data-save="stat_CUN" type="number" min="1" max="6" value="2" />
+        <span class="abbr">CUN</span>
+      </div>
+      <div class="char-card">
+        <label for="stat-WP">Willpower</label>
+        <input id="stat-WP" data-char="WP" data-save="stat_WP" type="number" min="1" max="6" value="2" />
+        <span class="abbr">WP</span>
+      </div>
+      <div class="char-card">
+        <label for="stat-PR">Presence</label>
+        <input id="stat-PR" data-char="PR" data-save="stat_PR" type="number" min="1" max="6" value="2" />
+        <span class="abbr">PR</span>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <section class="main-grid" aria-label="Loadout, Skills, and Hard Point Mods">
+      <div class="left-work-area">
+        <!-- Two Weapon Dropdown Slots with Auto-Attached Skill & Live Mod-Merged Weapon Notes -->
+        <div class="weapons-row">
+          <div class="slot-box">
+            <div class="slot-header">
+              <span>Weapon Slot 1</span>
+              <div class="slot-badges">
+                <span class="slot-badge">WEAPON 1</span>
+                <span class="hp-badge" id="hp-badge-weapon1">0 HP</span>
+              </div>
+            </div>
+            <select class="item-select" id="select-weapon1" data-save="slot_weapon1" aria-label="Weapon Slot 1"></select>
+
+            <div class="linked-skill-bar unassigned" id="linked-skill-weapon1">
+              <span>Attached Skill: None</span>
+              <span class="linked-pool-dice">—</span>
+            </div>
+
+            <div class="weapon-notes-readout" id="weapon-notes-readout-weapon1">
+              <div class="weapon-notes-title">Weapon Notes (Skill • Damage • Crit • Properties + Mods)</div>
+              <div id="weapon-notes-body-weapon1">Select a weapon to attach its combat skill and view live stats.</div>
+            </div>
+
+            <textarea class="card-notes" data-save="notes_weapon1" placeholder="Custom Weapon #1 notes..."></textarea>
+          </div>
+
+          <div class="slot-box">
+            <div class="slot-header">
+              <span>Weapon Slot 2</span>
+              <div class="slot-badges">
+                <span class="slot-badge">WEAPON 2</span>
+                <span class="hp-badge" id="hp-badge-weapon2">0 HP</span>
+              </div>
+            </div>
+            <select class="item-select" id="select-weapon2" data-save="slot_weapon2" aria-label="Weapon Slot 2"></select>
+
+            <div class="linked-skill-bar unassigned" id="linked-skill-weapon2">
+              <span>Attached Skill: None</span>
+              <span class="linked-pool-dice">—</span>
+            </div>
+
+            <div class="weapon-notes-readout" id="weapon-notes-readout-weapon2">
+              <div class="weapon-notes-title">Weapon Notes (Skill • Damage • Crit • Properties + Mods)</div>
+              <div id="weapon-notes-body-weapon2">Select a weapon to attach its combat skill and view live stats.</div>
+            </div>
+
+            <textarea class="card-notes" data-save="notes_weapon2" placeholder="Custom Weapon #2 notes..."></textarea>
+          </div>
+        </div>
+
+        <!-- Four Talent Dropdown Boxes Right Under Weapons -->
+        <div class="talents-row" id="talents-row" aria-label="Character Talents">
+          <div class="talent-box">
+            <div class="talent-header">
+              <span>Talent 1</span>
+              <span class="talent-badge" id="talent-type-1">TALENT</span>
+            </div>
+            <select class="item-select" id="select-talent1" data-save="talent_1" aria-label="Talent 1"></select>
+            <div class="talent-mech-desc" id="talent-desc-1">Select a talent to view its mechanical effect.</div>
+          </div>
+
+          <div class="talent-box">
+            <div class="talent-header">
+              <span>Talent 2</span>
+              <span class="talent-badge" id="talent-type-2">TALENT</span>
+            </div>
+            <select class="item-select" id="select-talent2" data-save="talent_2" aria-label="Talent 2"></select>
+            <div class="talent-mech-desc" id="talent-desc-2">Select a talent to view its mechanical effect.</div>
+          </div>
+
+          <div class="talent-box">
+            <div class="talent-header">
+              <span>Talent 3</span>
+              <span class="talent-badge" id="talent-type-3">TALENT</span>
+            </div>
+            <select class="item-select" id="select-talent3" data-save="talent_3" aria-label="Talent 3"></select>
+            <div class="talent-mech-desc" id="talent-desc-3">Select a talent to view its mechanical effect.</div>
+          </div>
+
+          <div class="talent-box">
+            <div class="talent-header">
+              <span>Talent 4</span>
+              <span class="talent-badge" id="talent-type-4">TALENT</span>
+            </div>
+            <select class="item-select" id="select-talent4" data-save="talent_4" aria-label="Talent 4"></select>
+            <div class="talent-mech-desc" id="talent-desc-4">Select a talent to view its mechanical effect.</div>
+          </div>
+        </div>
+
+        <!-- Dice Legend -->
+        <div class="dice-legend" aria-label="Skill Dice Legend">
+          <span>Characteristic sets green diamonds; tap ranks (1–5) to upgrade to yellow dice:</span>
+          <div class="legend-items">
+            <span class="legend-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,1.5 22.5,12 12,22.5 1.5,12" fill="#2d8a4e" stroke="#1d5e34" stroke-width="2" />
+              </svg>
+              Ability (Char)
+            </span>
+            <span class="legend-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,1.5 21,6.75 21,17.25 12,22.5 3,17.25 3,6.75" fill="#f0b917" stroke="#9e7400" stroke-width="2" />
+              </svg>
+              Proficiency (Rank)
+            </span>
+            <span class="legend-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,1.5 22.5,12 12,22.5 1.5,12" fill="#dfe4ec" stroke="#8b95a5" stroke-width="2" />
+              </svg>
+              Unfilled
+            </span>
+          </div>
+        </div>
+
+        <!-- Four Skill Boxes in Stacks of Two -->
+        <div class="skills-2x2" id="skill-stacks">
+          <div class="skill-stack">
+            <div class="skill-category-box" data-category="physical-tech-survival">
+              <div class="skill-category-header">
+                <span>General: Physical, Tech &amp; Survival</span>
+                <span class="scale-hint">Tap 1–5</span>
+              </div>
+              <div class="skill-list" data-skills='[
+                {"name":"Athletics","char":"BR"},
+                {"name":"Computers","char":"INT"},
+                {"name":"Coordination","char":"AG"},
+                {"name":"Discipline","char":"WP"},
+                {"name":"Mechanics","char":"INT"},
+                {"name":"Medicine","char":"INT"},
+                {"name":"Perception","char":"CUN"},
+                {"name":"Resilience","char":"BR"},
+                {"name":"Survival","char":"CUN"},
+                {"name":"Vigilance","char":"WP"}
+              ]'></div>
+            </div>
+
+            <div class="skill-category-box" data-category="knowledge">
+              <div class="skill-category-header">
+                <span>Knowledge Skills</span>
+                <span class="scale-hint">Tap 1–5</span>
+              </div>
+              <div class="skill-list" data-skills='[
+                {"name":"Core Worlds","char":"INT"},
+                {"name":"Education","char":"INT"},
+                {"name":"Lore","char":"INT"},
+                {"name":"Outer Rim","char":"INT"},
+                {"name":"Underworld","char":"INT"},
+                {"name":"Warfare","char":"INT"},
+                {"name":"Xenology","char":"INT"}
+              ]'></div>
+            </div>
+          </div>
+
+          <div class="skill-stack">
+            <div class="skill-category-box" data-category="combat">
+              <div class="skill-category-header">
+                <span>Combat Skills</span>
+                <span class="scale-hint">Tap 1–5</span>
+              </div>
+              <div class="skill-list" data-skills='[
+                {"name":"Brawl","char":"BR"},
+                {"name":"Melee","char":"BR"},
+                {"name":"Ranged (Light)","char":"AG"},
+                {"name":"Ranged (Heavy)","char":"AG"},
+                {"name":"Lightsaber","char":"BR"}
+              ]'></div>
+            </div>
+
+            <div class="skill-category-box" data-category="social-subterfuge">
+              <div class="skill-category-header">
+                <span>General: Social, Subterfuge &amp; Street</span>
+                <span class="scale-hint">Tap 1–5</span>
+              </div>
+              <div class="skill-list" data-skills='[
+                {"name":"Charm","char":"PR"},
+                {"name":"Coercion","char":"WP"},
+                {"name":"Cool","char":"PR"},
+                {"name":"Deception","char":"CUN"},
+                {"name":"Leadership","char":"PR"},
+                {"name":"Negotiation","char":"PR"},
+                {"name":"Skulduggery","char":"CUN"},
+                {"name":"Stealth","char":"AG"},
+                {"name":"Streetwise","char":"CUN"}
+              ]'></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Armor & Equipment Slots Placed Underneath the Skills -->
+        <div class="armor-equipment-row">
+          <div class="slot-box">
+            <div class="slot-header">
+              <span>Armor Slot</span>
+              <div class="slot-badges">
+                <span class="slot-badge">ARMOR</span>
+                <span class="hp-badge" id="hp-badge-armor">0 HP</span>
+              </div>
+            </div>
+            <select class="item-select" id="select-armor" data-save="slot_armor" aria-label="Armor Slot"></select>
+            <div class="item-stats-line" id="stats-armor">Select an armor piece to view stats &amp; Hard Points.</div>
+            <textarea class="card-notes" data-save="notes_armor" placeholder="Armor notes / arena markings..."></textarea>
+          </div>
+
+          <div class="slot-box" id="equipment-slot-box">
+            <div class="slot-header">
+              <span id="equipment-slot-title">Equipment Slot</span>
+              <div class="slot-badges">
+                <span class="slot-badge" id="equipment-slot-type-badge">EQUIPMENT</span>
+                <span class="hp-badge" id="hp-badge-equipment">0 HP</span>
+              </div>
+            </div>
+            <div id="droid-swap-bar" style="display:none; background:#fbf4e4; border:1px solid #d4b26a; border-radius:4px; padding:4px 6px; font-size:0.65rem; font-weight:700; color:#8c6219; align-items:center; justify-content:space-between; gap:6px;">
+              <span>Droid Chassis Option:</span>
+              <button type="button" id="btn-toggle-droid-w3" class="tool-btn" style="background:#8c6219; padding:2px 7px; font-size:0.63rem;" onclick="toggleDroidWeapon3Slot()">Swap for 3rd Weapon Slot</button>
+            </div>
+            <div id="equipment-mode-controls">
+              <select class="item-select" id="select-equipment" data-save="slot_equipment" aria-label="Equipment Slot"></select>
+              <div class="item-stats-line" id="stats-equipment">Select equipment to view stats &amp; Hard Points.</div>
+            </div>
+            <div id="weapon3-mode-controls" style="display:none; flex-direction:column; gap:6px;">
+              <select class="item-select" id="select-weapon3" data-save="slot_weapon3" aria-label="Weapon Slot 3"></select>
+              <div class="linked-skill-bar unassigned" id="linked-skill-weapon3">
+                <span>Attached Skill: None</span>
+                <span class="linked-pool-dice">—</span>
+              </div>
+              <div class="weapon-notes-readout" id="weapon-notes-readout-weapon3">
+                <div class="weapon-notes-title">Weapon 3 Notes (Skill • Damage • Crit • Properties + Mods)</div>
+                <div id="weapon-notes-body-weapon3">Select a weapon for Slot 3 to attach its combat skill and view live stats.</div>
+              </div>
+            </div>
+            <textarea class="card-notes" data-save="notes_equipment" placeholder="Equipment / 3rd Weapon notes..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Hard Point Mod Bays -->
+      <div class="right-mod-column" id="right-mod-column">
+        <div class="side-heading">Right Bays — Hard Point Mod Slots</div>
+
+        <div class="mod-parent-card" id="mod-group-weapon1">
+          <div class="mod-parent-header">
+            <span id="mod-title-weapon1">Weapon 1 Mods</span>
+            <span class="hp-badge" id="mod-count-weapon1">0 Mod Slots</span>
+          </div>
+          <div class="mod-slots-list" id="mod-list-weapon1"></div>
+        </div>
+
+        <div class="mod-parent-card" id="mod-group-weapon2">
+          <div class="mod-parent-header">
+            <span id="mod-title-weapon2">Weapon 2 Mods</span>
+            <span class="hp-badge" id="mod-count-weapon2">0 Mod Slots</span>
+          </div>
+          <div class="mod-slots-list" id="mod-list-weapon2"></div>
+        </div>
+
+        <div class="mod-parent-card" id="mod-group-equipment">
+          <div class="mod-parent-header">
+            <span id="mod-title-equipment">Equipment Mods</span>
+            <span class="hp-badge" id="mod-count-equipment">0 Mod Slots</span>
+          </div>
+          <div class="mod-slots-list" id="mod-list-equipment"></div>
+          <div class="full-desc-box" id="full-desc-equipment"><div class="full-desc-title">Full Equipment &amp; Mod Description</div><div id="full-desc-body-equipment">No equipment selected.</div></div>
+        </div>
+
+        <div class="mod-parent-card" id="mod-group-weapon3" style="display:none;">
+          <div class="mod-parent-header">
+            <span id="mod-title-weapon3">Weapon 3 Mods</span>
+            <span class="hp-badge" id="mod-count-weapon3">0 Mod Slots</span>
+          </div>
+          <div class="mod-slots-list" id="mod-list-weapon3"></div>
+        </div>
+
+        <div class="mod-parent-card" id="mod-group-armor">
+          <div class="mod-parent-header">
+            <span id="mod-title-armor">Armor Mods</span>
+            <span class="hp-badge" id="mod-count-armor">0 Mod Slots</span>
+          </div>
+          <div class="mod-slots-list" id="mod-list-armor"></div>
+          <div class="full-desc-box" id="full-desc-armor"><div class="full-desc-title">Full Armor &amp; Mod Description</div><div id="full-desc-body-armor">No armor selected.</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TALENT_CATALOG = [
+      {
+        id: "",
+        name: "-- None / Open Talent Slot --",
+        activation: "TALENT",
+        attachedTo: "None",
+        effect: "No talent slotted. Choose a talent attached to Weapons or Abilities."
+      },
+      /* --- (C) COMBAT-FOCUSED TALENTS --- */
+      {
+        id: "droid-target-lock-protocols",
+        name: "(C) Target-Lock Protocols [Droid • Ranged] (Maneuver)",
+        activation: "C • DROID • COMBAT",
+        archetypeOnly: "Droid",
+        attachedTo: "Weapon",
+        effect: "(C) Droid Combat Talent: Perform an Aim maneuver to upgrade the ability die of your next ranged attack check once."
+      },
+      {
+        id: "droid-servo-crush",
+        name: "(C) Servo-Crush Actuator [Droid • Brawl/Melee] (Passive)",
+        activation: "C • DROID • COMBAT",
+        archetypeOnly: "Droid",
+        attachedTo: "Weapon",
+        effect: "(C) Droid Combat Talent: Add +1 damage to Brawl or Melee hits when grappling, restraining, or striking targets at Engaged range."
+      },
+      {
+        id: "droid-gyro-stabilizer",
+        name: "(C) Gyro-Stabilized Chassis [Droid • Coordination] (Passive)",
+        activation: "C • DROID • COMBAT",
+        archetypeOnly: "Droid",
+        attachedTo: "Agility",
+        effect: "(C) Droid Combat Talent: Ignore movement penalties from uneven arena terrain and gain +1 Boost die on Coordination checks to stay upright."
+      },
+      {
+        id: "droid-hunter-killer-volley",
+        name: "(C) Hunter-Killer Volley [Droid • Combat] (Action)",
+        activation: "C • DROID • COMBAT",
+        archetypeOnly: "Droid",
+        attachedTo: "Weapon",
+        effect: "(C) Droid Combat Talent: Once per encounter when hitting a target, spend 2 Advantage to deal +2 damage and Disorient 1."
+      },
+      {
+        id: "padawan-improvised-grip",
+        name: "(C) Improvised Weapon Mastery [Padawan • Adapt] (Passive)",
+        activation: "C • PADAWAN • ADAPT",
+        archetypeOnly: "Padawan",
+        attachedTo: "Weapon",
+        effect: "(C) Padawan Combat Adaptability: Remove Setback dice from improvised or non-lightsaber melee/ranged weapons in arena bouts."
+      },
+      {
+        id: "padawan-field-tactician",
+        name: "(C) Adaptive Read [Padawan • Adapt] (Incidental)",
+        activation: "C • PADAWAN • ADAPT",
+        archetypeOnly: "Padawan",
+        attachedTo: "Perception",
+        effect: "(C) Padawan Combat Adaptability: After observing an opponent or arena hazard for 1 round, gain +1 Boost die against it."
+      },
+      {
+        id: "frenzied-attack",
+        name: "(C) Frenzied Attack [Melee / Brawl] (Maneuver)",
+        activation: "C • WEAPON • MELEE",
+        attachedTo: "Weapon",
+        effect: "(C) Attached to Melee/Brawl Weapons: When making a Brawl or Melee check, suffer Strain up to your Melee/Brawl ranks to downgrade difficulty once per Strain suffered (max 2)."
+      },
+      {
+        id: "parry-improved",
+        name: "(C) Parry [Melee Defense] (Incidental)",
+        activation: "C • WEAPON • PARRY",
+        attachedTo: "Weapon",
+        effect: "(C) Attached to Melee Weapons: When hit by a melee attack, suffer 3 Strain as an incidental to reduce damage dealt by 2 + ranks in Parry."
+      },
+      {
+        id: "point-blank-shot",
+        name: "(C) Point Blank Shot [Ranged Dmg] (Passive)",
+        activation: "C • WEAPON • RANGED",
+        attachedTo: "Weapon",
+        effect: "(C) Attached to Ranged Weapons: Add +1 damage to Ranged (Light) or Ranged (Heavy) attacks at Engaged or Short range."
+      },
+      {
+        id: "lethal-blows",
+        name: "(C) Lethal Blows [Crit +20] (Passive)",
+        activation: "C • WEAPON • CRIT",
+        attachedTo: "Crit",
+        critRatingBonus: 20,
+        effect: "(C) Attached to Crit: Adds +20 to weapon Critical Injury rating per Lethal Blows talent (e.g., 1 = Crit 20, 2 = Crit 40)."
+      },
+      {
+        id: "lethal-precision",
+        name: "(C) Precision Strike [Crit +20] (Passive)",
+        activation: "C • WEAPON • CRIT",
+        attachedTo: "Crit",
+        critRatingBonus: 20,
+        effect: "(C) Attached to Crit: Adds +20 to weapon Critical Injury rating per slotted Precision Strike talent."
+      },
+      {
+        id: "arena-crowd-brawler",
+        name: "(C) Arena Crowd Brawler [Brawn / Crowd] (Passive)",
+        activation: "C • ABILITY • BR",
+        attachedTo: "Brawn",
+        effect: "(C) Arena Combat Talent: +1 Boost die to Brawl or Athletics checks in the arena when playing to crowd heat or fighting enclosed."
+      },
+      {
+        id: "syndicate-survivor",
+        name: "(C) Syndicate Pit Survivor [Resilience / Strain] (Passive)",
+        activation: "C • ABILITY • RES",
+        attachedTo: "Strain",
+        effect: "(C) Arena Combat Talent: Once per match when reduced to 0 Wounds or Strain, stay on your feet for 1 round to finish an objective or rally an ally."
+      },
+      {
+        id: "toughened",
+        name: "(C) Toughened [HP / Wounds] (Passive)",
+        activation: "C • ABILITY • HP",
+        attachedTo: "HP",
+        woundsBonus: 2,
+        effect: "(C) Attached to HP (Wounds): Gain +2 Wound Threshold per slotted rank of Toughened."
+      },
+      {
+        id: "heroic-resilience",
+        name: "(C) Heroic Resilience [Wound Guard] (Passive)",
+        activation: "C • ABILITY • HP",
+        attachedTo: "HP",
+        effect: "(C) When taking a Critical Injury, add +10 to the roll or reduce incoming wound damage by 1 once per round."
+      },
+      {
+        id: "quick-draw",
+        name: "(C) Quick Draw [Initiative / Ready] (Incidental)",
+        activation: "C • WEAPON • DRAW",
+        attachedTo: "Weapon",
+        effect: "(C) Draw or holster a weapon or equipment item as an incidental instead of a maneuver."
+      },
+      {
+        id: "point-blank-volley",
+        name: "(C) Close-Quarters Marksman [Ranged] (Passive)",
+        activation: "C • WEAPON • RANGED",
+        attachedTo: "Weapon",
+        effect: "(C) Do not suffer additional difficulty for firing ranged weapons while engaged with an enemy."
+      },
+      {
+        id: "defensive-roll",
+        name: "(C) Defensive Roll [Melee/Ranged] (Incidental)",
+        activation: "C • ABILITY • DEF",
+        attachedTo: "Agility",
+        effect: "(C) Once per round when struck by an attack, suffer 2 Strain to reduce damage by your Coordination ranks."
+      },
+      /* --- (F) FORCE-FOCUSED TALENTS --- */
+      {
+        id: "padawan-force-sense-ward",
+        name: "(F) Force Sense Ward [Padawan • Vigilance] (Incidental)",
+        activation: "F • PADAWAN • FORCE",
+        archetypeOnly: "Padawan",
+        attachedTo: "Vigilance",
+        effect: "(F) Padawan Force Talent: Suffer 1 Strain as an incidental to upgrade your Vigilance or Perception check once when sensing danger."
+      },
+      {
+        id: "padawan-force-leap",
+        name: "(F) Force-Assisted Leap [Padawan • Athletics] (Maneuver)",
+        activation: "F • PADAWAN • FORCE",
+        archetypeOnly: "Padawan",
+        attachedTo: "Athletics",
+        effect: "(F) Padawan Force Talent: Spend 1 Strain as a maneuver to leap up to Short range and ignore difficult terrain on landing."
+      },
+      {
+        id: "padawan-mind-trick-spark",
+        name: "(F) Jedi Mind Spark [Padawan • Charm/Deception] (Action)",
+        activation: "F • PADAWAN • FORCE",
+        archetypeOnly: "Padawan",
+        attachedTo: "Presence",
+        effect: "(F) Padawan Force Talent: Spend 2 Strain to upgrade Charm or Deception once when planting a brief suggestion or distraction."
+      },
+      {
+        id: "padawan-deflect-stance",
+        name: "(F) Deflecting Stance [Padawan • Discipline] (Incidental)",
+        activation: "F • PADAWAN • FORCE",
+        archetypeOnly: "Padawan",
+        attachedTo: "Discipline",
+        effect: "(F) Padawan Force Talent: When targeted by a ranged attack, suffer 2 Strain to add 1 Setback die to the incoming shot."
+      },
+      {
+        id: "force-power-enhance",
+        name: "(F) Force Power: Enhance [Basic Force • Brawn/Agility] (Action)",
+        activation: "F • FORCE POWER • BASIC",
+        archetypeOnly: "Padawan",
+        isForcePowerTalent: true,
+        attachedTo: "HP",
+        effect: "(F) Basic Force Power (FFG): Spend Force points to add +1 Boost die to Brawn or Agility checks (or leap/athletic feats) for 1 round."
+      },
+      {
+        id: "force-power-move",
+        name: "(F) Force Power: Move [Basic Force • Telekinesis] (Action)",
+        activation: "F • FORCE POWER • BASIC",
+        archetypeOnly: "Padawan",
+        isForcePowerTalent: true,
+        attachedTo: "Willpower",
+        effect: "(F) Basic Force Power (FFG): Spend Force points to telekinetically push, pull, or move a silhouette 0–1 object/lever at Short range."
+      },
+      {
+        id: "hidden-force-damping",
+        name: "(F) Hidden Force Shroud [Willpower / Stealth] (Incidental)",
+        activation: "F • ARENA • FORCE",
+        attachedTo: "Willpower",
+        effect: "(F) Arena Force Talent: Conceal overt Force use from holonet sensors; suffer 2 Strain to add 1 Setback die against enemies spotting Force usage."
+      },
+      /* --- (U) UTILITY-FOCUSED TALENTS --- */
+      {
+        id: "droid-code-breaker",
+        name: "(U) Codebreaker Override [Droid • Computers] (Passive)",
+        activation: "U • DROID • HACK",
+        archetypeOnly: "Droid",
+        attachedTo: "Computers",
+        effect: "(U) Droid Hacking Utility: Remove 1 Setback die from Computers checks when slicing security locks, arena relays, or terminal firewalls."
+      },
+      {
+        id: "droid-hotwire-surge",
+        name: "(U) Hotwire Surge [Droid • Mechanics] (Maneuver)",
+        activation: "U • DROID • HACK",
+        archetypeOnly: "Droid",
+        attachedTo: "Mechanics",
+        effect: "(U) Droid Hacking Utility: Spend 1 Strain as a maneuver to trigger or disable an adjacent mechanical trap, door, or turret for 1 round."
+      },
+      {
+        id: "droid-data-siphon",
+        name: "(U) Data Siphon [Droid • Computers] (Incidental)",
+        activation: "U • DROID • HACK",
+        archetypeOnly: "Droid",
+        attachedTo: "Computers",
+        effect: "(U) Droid Hacking Utility: When succeeding on a Computers check against an arena or security system, add 1 Boost die to your next ally check on that target."
+      },
+      {
+        id: "droid-firewall-aegis",
+        name: "(U) Firewall Aegis [Droid • Discipline] (Passive)",
+        activation: "U • DROID • HACK",
+        archetypeOnly: "Droid",
+        attachedTo: "Discipline",
+        effect: "(U) Droid Hacking Utility: Gain +1 Setback die to opponents attempting to slice, ion-jam, or commandeer your chassis."
+      },
+      {
+        id: "padawan-quick-recovery",
+        name: "(U) Centered Breath [Padawan • Adapt] (Maneuver)",
+        activation: "U • PADAWAN • ADAPT",
+        archetypeOnly: "Padawan",
+        attachedTo: "Strain",
+        effect: "(U) Padawan Utility Adaptability: Once per encounter as a maneuver, recover 2 Strain by making a Discipline check (Easy)."
+      },
+      {
+        id: "padawan-composure-under-fire",
+        name: "(U) Unbroken Composure [Padawan • Adapt] (Passive)",
+        activation: "U • PADAWAN • ADAPT",
+        archetypeOnly: "Padawan",
+        attachedTo: "Willpower",
+        effect: "(U) Padawan Utility Adaptability: Reduce Conflict gained from high-pressure arena choices by 1 (minimum 0)."
+      },
+      {
+        id: "grit",
+        name: "(U) Grit [Strain +1] (Passive)",
+        activation: "U • ABILITY • STRAIN",
+        attachedTo: "Strain",
+        strainBonus: 1,
+        effect: "(U) Attached to Strain: Gain +1 Strain Threshold per slotted Grit talent (10 + Talents + Willpower)."
+      },
+      {
+        id: "uprising-saboteur",
+        name: "(U) Uprising Saboteur [Intellect / Tech] (Maneuver)",
+        activation: "U • ABILITY • INT",
+        attachedTo: "Intellect",
+        effect: "(U) Arena Utility Talent: As a maneuver, slice or disrupt an arena relay, lock, or turret control panel within Short range."
+      },
+      {
+        id: "second-wind",
+        name: "(U) Second Wind [Strain Recovery] (Incidental)",
+        activation: "U • ABILITY • STRAIN",
+        attachedTo: "Strain",
+        effect: "(U) Once per encounter, recover Strain equal to your ranks in Cool or Discipline."
+      },
+      {
+        id: "tactical-command",
+        name: "(U) Tactical Callout [Leadership] (Maneuver)",
+        activation: "U • ABILITY • PR",
+        attachedTo: "Presence",
+        effect: "(U) Spend 2 Strain as a maneuver to grant one ally within Medium range +1 Boost die on their next check."
+      },
+      {
+        id: "field-medic-surge",
+        name: "(U) Rapid Triage [Medicine] (Maneuver)",
+        activation: "U • ABILITY • INT",
+        attachedTo: "Intellect",
+        effect: "(U) Once per encounter as a maneuver, administer a stim or field patch to heal 2 Wounds on an engaged ally."
+      },
+      {
+        id: "street-contacts",
+        name: "(U) Underworld Contacts [Streetwise] (Passive)",
+        activation: "U • ABILITY • CUN",
+        attachedTo: "Cunning",
+        effect: "(U) Upgrade Streetwise or Negotiation once when acquiring contraband, arena intel, or black-market gear."
+      },
+      {
+        id: "iron-nerve",
+        name: "(U) Iron Nerve [Fear / Cool] (Passive)",
+        activation: "U • ABILITY • WP",
+        attachedTo: "Willpower",
+        effect: "(U) Add +1 Boost die to Cool or Discipline checks made to resist fear, intimidation, or crowd pressure."
+      }
+    ];
+
+    const GEAR_CATALOG = {
+      weapon: [
+        {
+          id: "",
+          name: "-- None / Empty Slot --",
+          hp: 0,
+          skill: "",
+          range: "—",
+          baseDamage: 0,
+          brawnBonus: false,
+          crit: 0,
+          properties: [],
+          summary: "No weapon selected (0 Hard Points)."
+        },
+        /* --- 4 MELEE WEAPONS (INCLUDING 2 HEAVY VERSIONS WITH +2 SURGE) --- */
+        {
+          id: "vibro-blade",
+          name: "[Melee] Vibroblade (Melee, Dmg +2, Crit 40, Pierce 2, HP 2) [Arena Price: 950 cr]", price: 950,
+          hp: 2,
+          skill: "Melee",
+          range: "Engaged",
+          baseDamage: 2,
+          brawnBonus: true,
+          crit: 40,
+          properties: [{ name: "Pierce", value: 2 }, { name: "Vicious", value: 1 }],
+          summary: "Melee • Engaged • Dmg +2 • Crit 40 • Pierce 2, Vicious 1 • HP: 2"
+        },
+        {
+          id: "shock-prod-baton",
+          name: "[Melee] Shock-Prod & Arc Baton (Melee, Dmg +2, Crit 60, Stun 2, HP 2) [Arena Price: 850 cr]", price: 850,
+          hp: 2,
+          skill: "Melee",
+          range: "Engaged",
+          baseDamage: 2,
+          brawnBonus: true,
+          crit: 60,
+          properties: [{ name: "Stun", value: 2 }, { name: "Disorient", value: 2 }],
+          summary: "Melee • Engaged • Dmg +2 • Crit 60 • Stun 2, Disorient 2 • HP: 2"
+        },
+        {
+          id: "heavy-vibro-cleaver",
+          name: "[Melee • Heavy] Heavy Vibro-Cleaver (Melee, Dmg +4, Crit 40, Surge +2, HP 3) [Arena Price: 1,650 cr]", price: 1650,
+          hp: 3,
+          skill: "Melee",
+          range: "Engaged",
+          baseDamage: 4,
+          brawnBonus: true,
+          crit: 40,
+          properties: [{ name: "Pierce", value: 2 }, { name: "Surge", value: 2 }],
+          summary: "Melee (Heavy) • Engaged • Dmg +4 • Crit 40 • Pierce 2, Surge +2 • HP: 3"
+        },
+        {
+          id: "heavy-arc-breacher-maul",
+          name: "[Melee • Heavy] Heavy Arc-Breacher Maul (Melee, Dmg +5, Crit 40, Surge +2, HP 4) [Arena Price: 2,100 cr]", price: 2100,
+          hp: 4,
+          skill: "Melee",
+          range: "Engaged",
+          baseDamage: 5,
+          brawnBonus: true,
+          crit: 40,
+          properties: [{ name: "Concussive", value: 1 }, { name: "Sunder", value: null }, { name: "Surge", value: 2 }],
+          summary: "Melee (Heavy) • Engaged • Dmg +5 • Crit 40 • Concussive 1, Sunder, Surge +2 • HP: 4"
+        },
+        /* --- 3 RANGED LIGHT WEAPONS --- */
+        {
+          id: "holdout-blaster",
+          name: "[Ranged Light] Holdout Blaster Pistol (Ranged Light, Dmg 5, Crit 80, HP 1) [Arena Price: 600 cr]", price: 600,
+          hp: 1,
+          skill: "Ranged (Light)",
+          range: "Short",
+          baseDamage: 5,
+          brawnBonus: false,
+          crit: 80,
+          properties: [{ name: "Stun Setting", value: null }],
+          summary: "Ranged (Light) • Short • Dmg 5 • Crit 80 • Stun Setting • HP: 1"
+        },
+        {
+          id: "heavy-blaster-pistol",
+          name: "[Ranged Light] Heavy Blaster Pistol (Ranged Light, Dmg 7, Crit 60, HP 3) [Arena Price: 1,450 cr]", price: 1450,
+          hp: 3,
+          skill: "Ranged (Light)",
+          range: "Medium",
+          baseDamage: 7,
+          brawnBonus: false,
+          crit: 60,
+          properties: [{ name: "Stun Setting", value: null }],
+          summary: "Ranged (Light) • Medium • Dmg 7 • Crit 60 • Stun Setting • HP: 3"
+        },
+        {
+          id: "scoundrel-ion-pistol",
+          name: "[Ranged Light] Arena Ion-Spark Pistol (Ranged Light, Dmg 6, Crit 60, Disorient 2, HP 2) [Arena Price: 1,250 cr]", price: 1250,
+          hp: 2,
+          skill: "Ranged (Light)",
+          range: "Short",
+          baseDamage: 6,
+          brawnBonus: false,
+          crit: 60,
+          properties: [{ name: "Disorient", value: 2 }, { name: "Ion", value: 1 }],
+          summary: "Ranged (Light) • Short • Dmg 6 • Crit 60 • Disorient 2, Ion 1 • HP: 2"
+        },
+        /* --- 3 RANGED HEAVY WEAPONS --- */
+        {
+          id: "blaster-carbine",
+          name: "[Ranged Heavy] Blaster Carbine (Ranged Heavy, Dmg 9, Crit 60, HP 4) [Arena Price: 2,250 cr]", price: 2250,
+          hp: 4,
+          skill: "Ranged (Heavy)",
+          range: "Medium",
+          baseDamage: 9,
+          brawnBonus: false,
+          crit: 60,
+          properties: [{ name: "Stun Setting", value: null }],
+          summary: "Ranged (Heavy) • Medium • Dmg 9 • Crit 60 • Stun Setting • HP: 4"
+        },
+        {
+          id: "scatter-blaster-rifle",
+          name: "[Ranged Heavy] Arena Scatter-Blaster Rifle (Ranged Heavy, Dmg 8, Crit 60, Blast 3, HP 3) [Arena Price: 1,900 cr]", price: 1900,
+          hp: 3,
+          skill: "Ranged (Heavy)",
+          range: "Short",
+          baseDamage: 8,
+          brawnBonus: false,
+          crit: 60,
+          properties: [{ name: "Blast", value: 3 }, { name: "Knockdown", value: null }],
+          summary: "Ranged (Heavy) • Short • Dmg 8 • Crit 60 • Blast 3, Knockdown • HP: 3"
+        },
+        {
+          id: "marksman-heavy-repeater",
+          name: "[Ranged Heavy] Heavy Marksman Blaster (Ranged Heavy, Dmg 10, Crit 40, Pierce 2, HP 4) [Arena Price: 2,750 cr]", price: 2750,
+          hp: 4,
+          skill: "Ranged (Heavy)",
+          range: "Long",
+          baseDamage: 10,
+          brawnBonus: false,
+          crit: 40,
+          properties: [{ name: "Pierce", value: 2 }],
+          summary: "Ranged (Heavy) • Long • Dmg 10 • Crit 40 • Pierce 2 • HP: 4"
+        },
+        /* --- LIGHTSABER (PADAWAN ONLY) --- */
+        {
+          id: "training-lightsaber",
+          name: "[Padawan Only] Lightsaber (Lightsaber, Dmg 6, Crit 40, Breach 1, Sunder, HP 3) [Arena Price: 3,500 cr]", price: 3500,
+          hp: 3,
+          archetypeOnly: "Padawan",
+          skill: "Lightsaber",
+          range: "Engaged",
+          baseDamage: 6,
+          brawnBonus: false,
+          crit: 40,
+          properties: [{ name: "Breach", value: 1 }, { name: "Sunder", value: null }],
+          summary: "Padawan Only • Lightsaber • Engaged • Dmg 6 • Crit 40 • Breach 1, Sunder • HP: 3"
+        },
+        /* --- DROID 3RD WEAPON SLOT EXCLUSIVE OPTIONS (FFG RPG SYSTEM) --- */
+        {
+          id: "droid-w3-micro-rocket-pack",
+          name: "[Droid W3] Shoulder-Mounted Micro Rocket Pack (6 Missiles Total, Dmg 6, Crit 60, Blast 4, Guided 2, HP 2) [Arena Price: 2,400 cr]", price: 2400,
+          hp: 2,
+          droidSlot3Only: true,
+          skill: "Ranged (Heavy)",
+          range: "Medium",
+          baseDamage: 6,
+          brawnBonus: false,
+          crit: 60,
+          properties: [{ name: "Blast", value: 4 }, { name: "Guided", value: 2 }, { name: "Limited Ammo (6 Missiles Total)", value: 6 }],
+          summary: "Droid W3 • Ranged (Heavy) • Medium • 6 Missiles Total • Dmg 6 • Crit 60 • Blast 4, Guided 2 • HP: 2"
+        },
+        {
+          id: "droid-w3-flamethrower",
+          name: "[Droid W3] Flamethrower (Dmg 6, Crit 40, Blast 3, Burn 3, HP 2) [Arena Price: 1,800 cr]", price: 1800,
+          hp: 2,
+          droidSlot3Only: true,
+          skill: "Ranged (Light)",
+          range: "Short",
+          baseDamage: 6,
+          brawnBonus: false,
+          crit: 40,
+          properties: [{ name: "Blast", value: 3 }, { name: "Burn", value: 3 }],
+          summary: "Droid W3 • Ranged (Light) • Short • Dmg 6 • Crit 40 • Blast 3, Burn 3 • HP: 2"
+        },
+        {
+          id: "droid-w3-rapid-wrist-light-blaster",
+          name: "[Droid W3] Rapid-Fire Wrist-Mounted Light Blaster (Dmg 5, Crit 80, Linked 2, Stun Setting, HP 1) [Arena Price: 1,150 cr]", price: 1150,
+          hp: 1,
+          droidSlot3Only: true,
+          skill: "Ranged (Light)",
+          range: "Short",
+          baseDamage: 5,
+          brawnBonus: false,
+          crit: 80,
+          properties: [{ name: "Linked", value: 2 }, { name: "Stun Setting", value: null }],
+          summary: "Droid W3 • Ranged (Light) • Short • Dmg 5 • Crit 80 • Linked 2, Stun Setting • HP: 1"
+        }
+      ],
+      equipment: [
+        { id: "", name: "-- None / No Equipment --", hp: 0, summary: "No active equipment piece (0 Hard Points).", fullDesc: "No equipment piece is currently assigned. Select an equipment item to slot up to its Hard Point count in mods." },
+        {
+          id: "medpack",
+          name: "Medpack (Heal Wounds • +1 Boost Medicine, HP 2) [Arena Price: 6,500 cr]", price: 6500,
+          hp: 2,
+          summary: "Medpack • +1 Boost Medicine • Field wound care • HP: 2",
+          fullDesc: "Standard medical kit containing bandages, antiseptics, and diagnostic tools. Grants +1 Boost die to Medicine checks and supports 2 Hard Point mods."
+        },
+        {
+          id: "stimpack",
+          name: "Stimpack [Non-Droid Only] (Recovers 6→5→4→3 Wounds, HP 1) [Arena Price: 3,500 cr]", price: 3500,
+          hp: 1,
+          nonDroidOnly: true,
+          summary: "Stimpack (Non-Droid) • Recovers 6, then 5, 4, 3... Wounds • HP: 1",
+          fullDesc: "Auto-injector loaded with combat stimulants for non-droid targets only. Recovers 6 Wounds on the first use, then 5 on the second, 4 on the third, 3 on the fourth, and so on (-1 per subsequent use on the same target/encounter); supports 1 Hard Point mod."
+        },
+        {
+          id: "repair-patch",
+          name: "Repair Patch [Droid Only] (Recovers 6→5→4→3 Wounds, HP 1) [Arena Price: 3,500 cr]", price: 3500,
+          hp: 1,
+          archetypeOnly: "Droid",
+          summary: "Repair Patch (Droid) • Recovers 6, then 5, 4, 3... Wounds • HP: 1",
+          fullDesc: "Thermal-bonding sealant and micro-circuit patch for droids only. Recovers 6 Wounds on the first use, then 5 on the second, 4 on the third, 3 on the fourth, and so on (-1 per subsequent use); supports 1 Hard Point mod."
+        },
+        {
+          id: "scanner-rig",
+          name: "Tactical Scanner & Comlink Rig (+1 Boost Perception/Computers, HP 2) [Arena Price: 10,500 cr]", price: 10500,
+          hp: 2,
+          summary: "+1 Boost Perception/Computers • HP: 2",
+          fullDesc: "Multi-band arena sensor suite and encrypted comlink. Grants +1 Boost die to Perception and Computers checks when scanning hazards, relays, or security locks; supports 2 Hard Point mods."
+        },
+        {
+          id: "med-pack-rig",
+          name: "Combat Trauma & Stim Harness (+1 Boost Medicine • Non-Droid Stims, HP 2) [Arena Price: 14,000 cr]", price: 14000,
+          hp: 2,
+          summary: "+1 Boost Medicine • 6→5→4→3 Non-Droid Stims • HP: 2",
+          fullDesc: "Field med-kit harness with quick-release stim injectors for non-droid targets (6 Wounds first use, then 5, 4, 3...) and +1 Boost die to Medicine checks; supports 2 Hard Point mods."
+        },
+        {
+          id: "arena-jump-pack",
+          name: "Arena Thruster & Grapple Pack (+1 Boost Athletics/Coordination, HP 3) [Arena Price: 20,000 cr]", price: 20000,
+          hp: 3,
+          summary: "+1 Boost Athletics/Coordination • HP: 3",
+          fullDesc: "Compact micro-thruster and line-grapple rig built for vertical arena movement and rapid repositioning. Grants +1 Boost die to Athletics or Coordination maneuvers; supports 3 Hard Point mods."
+        },
+        {
+          id: "holoprojector-decoy",
+          name: "Arena Holoprojector & Decoy Emitter (+1 Boost Deception/Stealth, HP 2) [Arena Price: 12,500 cr]", price: 12500,
+          hp: 2,
+          summary: "+1 Boost Deception/Stealth • HP: 2",
+          fullDesc: "Portable holo-emitter projecting brief motion decoys across arena pillars or cover. Grants +1 Boost die to Deception or Stealth maneuvers; supports 2 Hard Point mods."
+        },
+        {
+          id: "magnetic-grapple-line",
+          name: "Magnetic Grapple & Cable Launcher (+1 Boost Athletics/Ranged Line, HP 1) [Arena Price: 7,500 cr]", price: 7500,
+          hp: 1,
+          summary: "+1 Boost Athletics/Ranged line • Pull/anchor Sil 0–1 • HP: 1",
+          fullDesc: "Wrist- or belt-mounted grapple cable with magnetic clamp for scaling walls, securing weapons, or crossing pits. Grants +1 Boost die to Athletics or line-shot checks; supports 1 Hard Point mod."
+        },
+        {
+          id: "sonic-flare-beacon",
+          name: "Sonic Flare & Smoke Beacon (+1 Boost Stealth/Concealment, HP 2) [Arena Price: 8,500 cr]", price: 8500,
+          hp: 2,
+          summary: "+1 Boost Stealth • Area concealment & signal • HP: 2",
+          fullDesc: "Deploys a localized acoustic/visual beacon to obscure line of sight or disorient nearby sensors and foes. Grants +1 Boost die to Stealth or concealment maneuvers; supports 2 Hard Point mods."
+        },
+        {
+          id: "slicing-dataspike-deck",
+          name: "Slicing Dataspike & Relay Deck (+1 Boost Computers, HP 2) [Arena Price: 13,500 cr]", price: 13500,
+          hp: 2,
+          summary: "+1 Boost Computers • Bypass arena locks/gates • HP: 2",
+          fullDesc: "Hardened slicing rig with codebreakers and optical taps for hijacking arena gates, cameras, and security terminals. Grants +1 Boost die to Computers checks; supports 2 Hard Point mods."
+        },
+        {
+          id: "macrobinoculars-scope",
+          name: "Electro-Binoculars & Rangefinder (+1 Boost Perception, HP 1) [Arena Price: 6,000 cr]", price: 6000,
+          hp: 1,
+          summary: "+1 Boost Perception • Long-range recon • HP: 1",
+          fullDesc: "Low-light and thermal rangefinder binoculars for spotting threats, hazards, and snipers at Long or Extreme range. Grants +1 Boost die to Perception checks; supports 1 Hard Point mod."
+        },
+        {
+          id: "energy-shield-buckler",
+          name: "Personal Energy Buckler Generator (+1 Melee Defense, HP 2) [Arena Price: 15,500 cr]", price: 15500,
+          hp: 2,
+          defMelee: 1,
+          summary: "+1 Melee Defense • Directional energy ward • HP: 2",
+          fullDesc: "Personal Energy Buckler applies a +1 to the Melee Defense stat and provides a directional energy ward against melee strikes and glancing blows; supports 2 Hard Point mods."
+        },
+        {
+          id: "utility-tool-belt",
+          name: "Rebellion Utility & Sabotage Belt (+1 Boost Mechanics/Skulduggery, HP 2) [Arena Price: 11,500 cr]", price: 11500,
+          hp: 2,
+          summary: "+1 Boost Mechanics/Skulduggery • HP: 2",
+          fullDesc: "Modular belt stocked with hydrospanners, fusion cutters, lock picks, and micro-charges for field sabotage. Grants +1 Boost die to Mechanics or Skulduggery checks; supports 2 Hard Point mods."
+        }
+      ],
+      armor: [
+        {
+          id: "",
+          name: "-- None / Base Armor (Soak 0, Def M 0 / R 0, HP 1) --",
+          hp: 1,
+          soak: 0,
+          defMelee: 0,
+          defRanged: 0,
+          agilityBonus: 0,
+          summary: "Base Armor: Soak 0 • Def M 0 / R 0 • HP: 1",
+          fullDesc: "Base armor equation: Soak 0, Ranged Defense 0, Melee Defense 0, Hard Points 1. In creating armor for the 3-point system, you can apply 1 or more points to each category."
+        },
+        {
+          id: "unarmored-agile-flow",
+          name: "[Unarmored] Agile Flow Tunic (+1 Agility, Soak 0, Def M 0 / R 0, HP 1) [Arena Price: 14,000 cr]", price: 14000,
+          hp: 1,
+          soak: 0,
+          defMelee: 0,
+          defRanged: 0,
+          agilityBonus: 1,
+          summary: "Unarmored • +1 Agility • Soak 0 • Def M 0 / R 0 • HP: 1",
+          fullDesc: "Lightweight, unarmored gladiatorial tunic allowing unrestricted movement. Grants +1 Agility to Agility and linked skill pools (Soak 0, Defense 0, HP 1)."
+        },
+        {
+          id: "unarmored-evasive-stance",
+          name: "[Unarmored] Evasive Gladiatorial Stance (Soak 0, Melee Def +1, Ranged Def +1, HP 2) [Arena Price: 28,000 cr]", price: 28000,
+          hp: 2,
+          soak: 0,
+          defMelee: 1,
+          defRanged: 1,
+          agilityBonus: 0,
+          summary: "Unarmored • Soak 0 • Def M +1 / R +1 • Max HP: 2",
+          fullDesc: "Unarmored gladiatorial footwork granting 0 Soak, +1 Melee Defense, and +1 Ranged Defense, with a maximum of 2 Hard Points."
+        },
+        {
+          id: "padded-armor",
+          name: "[Light] Padded Armor (Soak +1, Melee Def 0, Ranged Def +1, Max HP 2) [Arena Price: 24,000 cr]", price: 24000,
+          hp: 2,
+          soak: 1,
+          defMelee: 0,
+          defRanged: 1,
+          agilityBonus: 0,
+          summary: "Light Armor • Soak +1 • Def M 0 / R +1 • Max HP: 2",
+          fullDesc: "Light gladiatorial armor granting +1 Soak, 0 Melee Defense, and +1 Ranged Defense, with a maximum of 2 Hard Points."
+        },
+        {
+          id: "lamellar-armor",
+          name: "[Light] Lamellar Armor (Soak +1, Melee Def 0, Ranged Def +1, Max HP 2) [Arena Price: 32,000 cr]", price: 32000,
+          hp: 2,
+          soak: 1,
+          defMelee: 0,
+          defRanged: 1,
+          agilityBonus: 0,
+          summary: "Light Armor • Soak +1 • Def M 0 / R +1 • Max HP: 2",
+          fullDesc: "Light lamellar gladiatorial armor granting +1 Soak, 0 Melee Defense, and +1 Ranged Defense, with a maximum of 2 Hard Points."
+        },
+        {
+          id: "krayt-battle-armor",
+          name: "[Heavy • Base+3pt] Rebellion Battle Plate (Soak +2, Melee Def +1, Ranged Def 0, HP 1) [Arena Price: 55,000 cr]", price: 55000,
+          hp: 1,
+          soak: 2,
+          defMelee: 1,
+          defRanged: 0,
+          agilityBonus: 0,
+          summary: "Base (0/0/0, 1 HP) + 3pt (+2 Soak, +1 M-Def, 0 R-Def) • Soak +2 • Def M +1 / R 0 • HP: 1",
+          fullDesc: "Base armor equation (Soak 0, Ranged Defense 0, Melee Defense 0, Hard Points 1) with 3 points allocated (+2 Soak, +1 Melee Defense, 0 Ranged Defense) for Heavy gladiatorial plating (Soak +2, Melee Defense +1, Ranged Defense 0, 1 Hard Point)."
+        }
+      ]    };
+
+    const MOD_CATALOG = {
+      weapon: [
+        { id: "", name: "-- Empty Weapon Mod Slot --", effect: "", mods: {} },
+        {
+          id: "wpn-dmg-mod",
+          name: "Overcharged Chamber / Weighted Edge (+1 Damage) [Arena Price: 800 cr]", price: 800,
+          effect: "Increases base weapon damage by +1.",
+          mods: { damageDelta: 1 }
+        },
+        {
+          id: "wpn-crit-mod",
+          name: "Hair-Trigger / Precision Edge (-20 Crit) [Arena Price: 950 cr]", price: 950,
+          effect: "Reduces Critical Rating by 20 (min 20).",
+          mods: { critDelta: -20 }
+        },
+        {
+          id: "wpn-accurate-mod",
+          name: "Gyro-Stabilizer / Custom Grip (Accurate 1) [Arena Price: 900 cr]", price: 900,
+          effect: "Grants Accurate 1 (+1 Boost die on attack checks).",
+          mods: { properties: [{ name: "Accurate", value: 1 }] }
+        },
+        {
+          id: "wpn-pierce-mod",
+          name: "Armor-Piercing Core / Mono-Edge (+2 Pierce) [Arena Price: 1,150 cr]", price: 1150,
+          effect: "Adds Pierce 2 (or increases existing Pierce by +2).",
+          mods: { properties: [{ name: "Pierce", value: 2 }] }
+        },
+        {
+          id: "wpn-vicious-mod",
+          name: "Serrated / High-Impact Capacitor (+2 Vicious) [Arena Price: 1,000 cr]", price: 1000,
+          effect: "Adds Vicious 2 (+20 to Critical Injury rolls).",
+          mods: { properties: [{ name: "Vicious", value: 2 }] }
+        }
+      ],
+      equipment: [
+        { id: "", name: "-- Empty Equipment Mod Slot --", effect: "" },
+        { id: "eq-stim-micro-dosing", name: "Micro-Dosing Auto-Injector (+2 Wounds Healed) [Arena Price: 8,500 cr]", price: 8500, effect: "Increases wound recovery from stims/med-rigs by +2 Wounds on use." },
+        { id: "eq-sensor-uplink", name: "Arena Telemetry & Scanner Uplink (+1 Boost) [Arena Price: 9,500 cr]", price: 9500, effect: "Adds 1 Boost die when scanning arena hazards, relays, or slicing locks." },
+        { id: "eq-thruster-vectoring", name: "Vector-Thrust Nozzle Coupler (+1 Boost Maneuver) [Arena Price: 12,000 cr]", price: 12000, effect: "Grants +1 Boost die on Athletics, Coordination, or grapple/jump maneuvers." },
+        { id: "eq-holo-emitter-lens", name: "Prismatic Decoy Lens Array (+1 Boost Stealth/Deception) [Arena Price: 9,000 cr]", price: 9000, effect: "Adds 1 Boost die to Stealth or Deception checks when creating decoys or cover." },
+        { id: "eq-capacitor-surge", name: "Emergency Capacitor Surge (1/Enc) [Arena Price: 10,500 cr]", price: 10500, effect: "Once per encounter, recover 2 Strain or add 1 Boost die to a defensive check." }
+      ],
+      armor: [
+        { id: "", name: "-- Empty Armor Mod Slot --", effect: "", mods: {} },
+        {
+          id: "armor-soak-mod",
+          name: "Reinforced Soak Plating (+1 Soak) [Arena Price: 1,250 cr]", price: 1250,
+          effect: "+1 Soak added to character Soak.",
+          mods: { soakDelta: 1 }
+        },
+        {
+          id: "armor-def-melee-mod",
+          name: "Melee Deflector Meshweave (+1 Melee Defense) [Arena Price: 1,100 cr]", price: 1100,
+          effect: "+1 Melee Defense added to Defense (Melee).",
+          mods: { defMeleeDelta: 1 }
+        },
+        {
+          id: "armor-def-ranged-mod",
+          name: "Ranged Scatter-Weave (+1 Ranged Defense) [Arena Price: 1,100 cr]", price: 1100,
+          effect: "+1 Ranged Defense added to Defense (Melee).",
+          mods: { defRangedDelta: 1 }
+        },
+        {
+          id: "armor-blast-mod",
+          name: "Blast-Dampening Liner (+1 Soak, Blast Resist) [Arena Price: 1,300 cr]", price: 1300,
+          effect: "+1 Soak; reduce Blast damage by 2.",
+          mods: { soakDelta: 1 }
+        }
+      ]
+    };
+
+    const SLOT_CONFIGS = [
+      { key: "weapon1", label: "Weapon 1", type: "weapon", selectId: "select-weapon1", badgeId: "hp-badge-weapon1", modListId: "mod-list-weapon1", modTitleId: "mod-title-weapon1", modCountId: "mod-count-weapon1" },
+      { key: "weapon2", label: "Weapon 2", type: "weapon", selectId: "select-weapon2", badgeId: "hp-badge-weapon2", modListId: "mod-list-weapon2", modTitleId: "mod-title-weapon2", modCountId: "mod-count-weapon2" },
+      { key: "equipment", label: "Equipment", type: "equipment", selectId: "select-equipment", statsId: "stats-equipment", badgeId: "hp-badge-equipment", modListId: "mod-list-equipment", modTitleId: "mod-title-equipment", modCountId: "mod-count-equipment" },
+      { key: "armor", label: "Armor", type: "armor", selectId: "select-armor", statsId: "stats-armor", badgeId: "hp-badge-armor", modListId: "mod-list-armor", modTitleId: "mod-title-armor", modCountId: "mod-count-armor" },
+      { key: "weapon3", label: "Weapon 3", type: "weapon", selectId: "select-weapon3", badgeId: "hp-badge-equipment", modListId: "mod-list-weapon3", modTitleId: "mod-title-weapon3", modCountId: "mod-count-weapon3" }
+    ];
+
+    const selectedModsBySlot = {
+      weapon1: [],
+      weapon2: [],
+      weapon3: [],
+      equipment: [],
+      armor: []
+    };
+
+    function getItemById(type, itemId) {
+      return GEAR_CATALOG[type].find((i) => i.id === itemId) || GEAR_CATALOG[type][0];
+    }
+
+    function getModById(type, modId) {
+      return MOD_CATALOG[type].find((m) => m.id === modId) || MOD_CATALOG[type][0];
+    }
+
+    function getCharValue(charCode) {
+      const input = document.querySelector(`input[data-char="${charCode}"]`);
+      const baseVal = input ? parseInt(input.value, 10) : 2;
+      let val = Number.isFinite(baseVal) ? Math.max(0, Math.min(6, baseVal)) : 2;
+      if (charCode === "AG") {
+        const armorSelect = document.getElementById("select-armor");
+        const armor = armorSelect ? getItemById("armor", armorSelect.value) : null;
+        if (armor && typeof armor.agilityBonus === "number") {
+          val += armor.agilityBonus;
+        }
+      }
+      return val;
+    }
+
+    function getSlottedTalents() {
+      const list = [];
+      for (let i = 1; i <= 4; i++) {
+        const sel = document.getElementById(`select-talent${i}`);
+        if (sel && sel.value) {
+          const found = TALENT_CATALOG.find((t) => t.id === sel.value);
+          if (found && found.id) list.push(found);
+        }
+      }
+      return list;
+    }
+
+    function getTrainingAnimalsScore() {
+      const slotted = getSlottedTalents();
+      const nonEmptyTalentsCount = slotted.length;
+      return 10 + 4 + nonEmptyTalentsCount;
+    }
+
+    function updateVitalsAndThresholds() {
+      const brawn = getCharValue("BR");
+      const willpower = getCharValue("WP");
+      const slottedTalents = getSlottedTalents();
+
+      const armorSelect = document.getElementById("select-armor");
+      const armor = getItemById("armor", armorSelect ? armorSelect.value : "");
+
+      const baseArmorSoak = armor.soak || 0;
+      const baseDefMelee = armor.defMelee || 0;
+      const baseDefRanged = armor.defRanged || 0;
+
+      let modSoak = 0;
+      let modDefMelee = 0;
+      let modDefRanged = 0;
+
+      (selectedModsBySlot.armor || []).forEach((modId) => {
+        const modItem = getModById("armor", modId);
+        const m = (modItem && modItem.mods) || {};
+        if (typeof m.soakDelta === "number") modSoak += m.soakDelta;
+        if (typeof m.defMeleeDelta === "number") modDefMelee += m.defMeleeDelta;
+        if (typeof m.defRangedDelta === "number") modDefRanged += m.defRangedDelta;
+      });
+
+      const toughenedCount = slottedTalents.filter((t) => t.id === "toughened").length;
+      const toughenedHpBonus = toughenedCount * 2;
+      const totalWounds = 10 + brawn + toughenedHpBonus;
+
+      const gritCount = slottedTalents.filter((t) => t.id === "grit").length;
+      const gritStrainBonus = gritCount * 1;
+      const totalStrain = 10 + gritStrainBonus + willpower;
+
+      const totalArmorSoak = baseArmorSoak + modSoak;
+      const totalSoak = brawn + totalArmorSoak;
+
+      const eqSelect = document.getElementById("select-equipment");
+      const eqItem = getItemById("equipment", eqSelect ? eqSelect.value : "");
+      const eqDefMelee = (eqItem && typeof eqItem.defMelee === "number") ? eqItem.defMelee : 0;
+      const eqDefRanged = (eqItem && typeof eqItem.defRanged === "number") ? eqItem.defRanged : 0;
+
+      const totalMeleeDef = baseDefMelee + modDefMelee + eqDefMelee;
+      const totalRangedDef = baseDefRanged + modDefRanged + eqDefRanged;
+
+      const animalTraining = getTrainingAnimalsScore();
+
+      document.getElementById("vital-soak-val").textContent = String(totalSoak);
+      document.getElementById("vital-soak-sub").textContent =
+        `BR ${brawn} + Armor ${baseArmorSoak}${modSoak > 0 ? ` + Mod ${modSoak}` : ""} • Train ${animalTraining}`;
+
+      document.getElementById("vital-def-melee-val").textContent = String(totalMeleeDef);
+      document.getElementById("vital-def-melee-sub").textContent =
+        `Armor M ${baseDefMelee}${modDefMelee > 0 ? ` + Mod ${modDefMelee}` : ""}${eqDefMelee > 0 ? ` + Eq ${eqDefMelee}` : ""}`;
+
+      document.getElementById("vital-def-ranged-val").textContent = String(totalRangedDef);
+      document.getElementById("vital-def-ranged-sub").textContent =
+        `Armor R ${baseDefRanged}${modDefRanged > 0 ? ` + Mod ${modDefRanged}` : ""}`;
+
+      document.getElementById("vital-wounds-thresh").textContent = String(totalWounds);
+      document.getElementById("vital-wounds-sub").textContent =
+        `10 + BR ${brawn} + Tal ${toughenedHpBonus}`;
+
+      document.getElementById("vital-strain-thresh").textContent = String(totalStrain);
+      document.getElementById("vital-strain-sub").textContent =
+        `10 + Tal ${gritStrainBonus} + WP ${willpower}`;
+    }
+
+    function computeWeaponMergedProfile(slotKey) {
+      const selectEl = document.getElementById(`select-${slotKey}`);
+      const weapon = getItemById("weapon", selectEl ? selectEl.value : "");
+      if (!weapon || !weapon.id) return null;
+
+      const brawnVal = getCharValue("BR");
+      const lethalBlowsCount = getSlottedTalents().filter((t) => t.id === "lethal-blows").length;
+      let totalDamage = weapon.baseDamage + (weapon.brawnBonus ? brawnVal : 0);
+      let totalCrit = weapon.crit + (lethalBlowsCount * 20);
+      const mergedProps = new Map();
+
+      (weapon.properties || []).forEach((prop) => {
+        mergedProps.set(prop.name, prop.value);
+      });
+
+      const activeMods = (selectedModsBySlot[slotKey] || [])
+        .map((modId) => getModById("weapon", modId))
+        .filter((m) => m && m.id);
+
+      activeMods.forEach((modItem) => {
+        const m = modItem.mods || {};
+        if (typeof m.damageDelta === "number") {
+          totalDamage += m.damageDelta;
+        }
+        if (typeof m.critDelta === "number") {
+          totalCrit = Math.max(20, totalCrit + m.critDelta);
+        }
+        if (Array.isArray(m.properties)) {
+          m.properties.forEach((p) => {
+            if (mergedProps.has(p.name)) {
+              const cur = mergedProps.get(p.name);
+              if (typeof cur === "number" && typeof p.value === "number") {
+                mergedProps.set(p.name, cur + p.value);
+              }
+            } else {
+              mergedProps.set(p.name, p.value);
+            }
+          });
+        }
+      });
+
+      const formattedProps = [];
+      mergedProps.forEach((val, key) => {
+        formattedProps.push(val !== null && val !== undefined ? `${key} ${val}` : key);
+      });
+
+      const accurateRank = mergedProps.has("Accurate") ? Number(mergedProps.get("Accurate")) || 0 : 0;
+
+      const basePrice = weapon.price || 0;
+      const modPriceSum = activeMods.reduce((acc, m) => acc + (m.price || 0), 0);
+      const totalPrice = basePrice + modPriceSum;
+      const priceDisplay = totalPrice > 0
+        ? `${totalPrice.toLocaleString()} cr${modPriceSum > 0 ? ` (${basePrice.toLocaleString()}+${modPriceSum.toLocaleString()})` : ""}`
+        : "0 cr";
+
+      return {
+        weapon,
+        skillName: weapon.skill,
+        range: weapon.range,
+        totalDamage,
+        damageBreakdown: weapon.brawnBonus
+          ? `${totalDamage} (BR ${brawnVal} + ${weapon.baseDamage}${totalDamage - (brawnVal + weapon.baseDamage) > 0 ? ` + ${totalDamage - (brawnVal + weapon.baseDamage)} Mod` : ""})`
+          : `${totalDamage}`,
+        totalCrit,
+        accurateRank,
+        basePrice,
+        modPriceSum,
+        totalPrice,
+        priceDisplay,
+        propertiesList: formattedProps
+      };
+    }
+
+    function buildMiniDiceIcons(charRating, skillRank, boostCount) {
+      const poolSize = Math.max(charRating, skillRank);
+      const yellowCount = skillRank;
+      let html = "";
+      for (let i = 1; i <= poolSize; i++) {
+        if (i <= yellowCount) {
+          html += `<svg class="mini-die-icon" viewBox="0 0 24 24" title="Proficiency Die"><polygon points="12,1.5 21,6.75 21,17.25 12,22.5 3,17.25 3,6.75" fill="#f0b917" stroke="#9e7400" stroke-width="2"/></svg>`;
+        } else {
+          html += `<svg class="mini-die-icon" viewBox="0 0 24 24" title="Ability Die"><polygon points="12,1.5 22.5,12 12,22.5 1.5,12" fill="#2d8a4e" stroke="#1d5e34" stroke-width="2"/></svg>`;
+        }
+      }
+      if (boostCount > 0) {
+        html += `<span class="boost-pill" title="Boost Dice from Accurate">+${boostCount} Boost</span>`;
+      }
+      return html || "<span>0 Dice</span>";
+    }
+
+    function updateWeaponLinkedReadouts() {
+      const attachedWeaponsBySkill = {};
+
+      ["weapon1", "weapon2", ...(droidUsingWeapon3 ? ["weapon3"] : [])].forEach((slotKey, index) => {
+        const slotLabel = slotKey === "weapon1" ? "W1" : (slotKey === "weapon2" ? "W2" : "W3");
+        const linkedBar = document.getElementById(`linked-skill-${slotKey}`);
+        const notesBody = document.getElementById(`weapon-notes-body-${slotKey}`);
+        const profile = computeWeaponMergedProfile(slotKey);
+
+        if (!profile) {
+          linkedBar.classList.add("unassigned");
+          linkedBar.innerHTML = `<span>Attached Skill: None</span><span class="linked-pool-dice">—</span>`;
+          notesBody.textContent = "Select a weapon to attach its combat skill and view live stats.";
+          return;
+        }
+
+        if (!attachedWeaponsBySkill[profile.skillName]) {
+          attachedWeaponsBySkill[profile.skillName] = [];
+        }
+        attachedWeaponsBySkill[profile.skillName].push(`${slotLabel}: ${profile.weapon.name.split(" (")[0]}`);
+
+        const skillEntry = skillState[profile.skillName];
+        const charRating = skillEntry ? getCharValue(skillEntry.char) : 2;
+        const skillRank = skillEntry ? skillEntry.rank : 0;
+
+        linkedBar.classList.remove("unassigned");
+        linkedBar.innerHTML = `
+          <span>Attached Skill: <u>${profile.skillName}</u> (Rank ${skillRank})</span>
+          <span class="linked-pool-dice">${buildMiniDiceIcons(charRating, skillRank, profile.accurateRank)}</span>
+        `;
+
+        const propsText = profile.propertiesList.length > 0 ? profile.propertiesList.join(", ") : "None";
+
+        notesBody.innerHTML = `
+          <div class="weapon-metrics-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="weapon-metric-pill"><strong>Skill:</strong> ${profile.skillName}</div>
+            <div class="weapon-metric-pill"><strong>Damage:</strong> ${profile.damageBreakdown}</div>
+            <div class="weapon-metric-pill"><strong>Crit:</strong> ${profile.totalCrit} • ${profile.range}</div>
+            <div class="weapon-metric-pill"><strong>Price:</strong> ${profile.priceDisplay}</div>
+          </div>
+          <div class="weapon-props-line"><strong>Properties &amp; Mods:</strong> ${propsText}</div>
+        `;
+      });
+
+      Object.entries(skillState).forEach(([skillName, entry]) => {
+        const attachedList = attachedWeaponsBySkill[skillName] || [];
+        if (attachedList.length > 0) {
+          entry.rowEl.classList.add("equipped-linked");
+          entry.weaponBadgeEl.style.display = "inline-block";
+          entry.weaponBadgeEl.textContent = attachedList.join(" • ");
+        } else {
+          entry.rowEl.classList.remove("equipped-linked");
+          entry.weaponBadgeEl.style.display = "none";
+          entry.weaponBadgeEl.textContent = "";
+        }
+      });
+    }
+
+    function updateEquipmentAndArmorFullDescriptions() {
+      const eqItem = getItemById("equipment", document.getElementById("select-equipment").value);
+      const eqMods = (selectedModsBySlot.equipment || [])
+        .map((id) => getModById("equipment", id))
+        .filter((m) => m && m.id);
+      const eqModLines = eqMods.length
+        ? "<br/><strong>Installed Mods:</strong> " + eqMods.map((m) => `${m.name} (${m.effect})`).join("; ")
+        : "";
+      document.getElementById("full-desc-body-equipment").innerHTML =
+        `<div>${eqItem.fullDesc || eqItem.summary}${eqModLines}</div>`;
+
+      const arItem = getItemById("armor", document.getElementById("select-armor").value);
+      const arMods = (selectedModsBySlot.armor || [])
+        .map((id) => getModById("armor", id))
+        .filter((m) => m && m.id);
+      const arModLines = arMods.length
+        ? "<br/><strong>Installed Mods:</strong> " + arMods.map((m) => `${m.name} (${m.effect})`).join("; ")
+        : "";
+      document.getElementById("full-desc-body-armor").innerHTML =
+        `<div>${arItem.fullDesc || arItem.summary}${arModLines}</div>`;
+    }
+
+
+    let droidUsingWeapon3 = false;
+
+    function getCurrentArchetype() {
+      const el = document.getElementById("char-archetype");
+      return el ? el.value : "";
+    }
+
+    function getSelectedForcePowerTalentCount() {
+      return getSlottedTalents().filter((t) => t.isForcePowerTalent).length;
+    }
+
+    function refreshAllTalentDropdownOptions() {
+      const arch = getCurrentArchetype();
+      const forceCount = getSelectedForcePowerTalentCount();
+
+      for (let i = 1; i <= 4; i++) {
+        const sel = document.getElementById(`select-talent${i}`);
+        if (!sel) continue;
+        const currentVal = sel.value;
+        const currentTalent = TALENT_CATALOG.find((t) => t.id === currentVal);
+        const currentIsForce = Boolean(currentTalent && currentTalent.isForcePowerTalent);
+
+        sel.innerHTML = "";
+        TALENT_CATALOG.forEach((t) => {
+          if (t.archetypeOnly && arch && t.archetypeOnly !== arch) {
+            return;
+          }
+          if (t.isForcePowerTalent && !currentIsForce && forceCount >= 2) {
+            return;
+          }
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = t.name;
+          sel.appendChild(opt);
+        });
+
+        const stillExists = Array.from(sel.options).some((o) => o.value === currentVal);
+        sel.value = stillExists ? currentVal : "";
+        const chosen = TALENT_CATALOG.find((t) => t.id === sel.value) || TALENT_CATALOG[0];
+        const descEl = document.getElementById(`talent-desc-${i}`);
+        const badgeEl = document.getElementById(`talent-type-${i}`);
+        if (descEl) descEl.textContent = chosen.effect;
+        if (badgeEl) badgeEl.textContent = chosen.activation;
+      }
+    }
+
+    function syncArchetypeControls() {
+      const arch = getCurrentArchetype();
+      const swapBar = document.getElementById("droid-swap-bar");
+      if (swapBar) {
+        swapBar.style.display = arch === "Droid" ? "flex" : "none";
+      }
+      if (arch !== "Droid" && droidUsingWeapon3) {
+        droidUsingWeapon3 = false;
+        applyDroidSlotMode();
+      }
+      refreshAllTalentDropdownOptions();
+      refreshAllWeaponDropdowns();
+      const eqSel = document.getElementById("select-equipment");
+      if (eqSel) {
+        const oldEq = eqSel.value;
+        refreshEquipmentDropdownOptions(eqSel);
+        if (oldEq !== eqSel.value) {
+          syncSlotAndModDropdowns("equipment");
+        }
+      }
+      updateVitalsAndThresholds();
+      updateWeaponLinkedReadouts();
+    }
+
+    function applyDroidSlotMode() {
+      const titleEl = document.getElementById("equipment-slot-title");
+      const badgeEl = document.getElementById("equipment-slot-type-badge");
+      const eqMode = document.getElementById("equipment-mode-controls");
+      const w3Mode = document.getElementById("weapon3-mode-controls");
+      const modEq = document.getElementById("mod-group-equipment");
+      const modW3 = document.getElementById("mod-group-weapon3");
+      const btn = document.getElementById("btn-toggle-droid-w3");
+
+      if (droidUsingWeapon3) {
+        if (titleEl) titleEl.textContent = "Weapon Slot 3 (Swapped from Equipment)";
+        if (badgeEl) badgeEl.textContent = "WEAPON 3";
+        if (eqMode) eqMode.style.display = "none";
+        if (w3Mode) w3Mode.style.display = "flex";
+        if (modEq) modEq.style.display = "none";
+        if (modW3) modW3.style.display = "flex";
+        if (btn) btn.textContent = "Restore Equipment Slot";
+        syncSlotAndModDropdowns("weapon3");
+      } else {
+        if (titleEl) titleEl.textContent = "Equipment Slot";
+        if (badgeEl) badgeEl.textContent = "EQUIPMENT";
+        if (eqMode) eqMode.style.display = "block";
+        if (w3Mode) w3Mode.style.display = "none";
+        if (modEq) modEq.style.display = "flex";
+        if (modW3) modW3.style.display = "none";
+        if (btn) btn.textContent = "Swap for 3rd Weapon Slot";
+        syncSlotAndModDropdowns("equipment");
+      }
+      updateWeaponLinkedReadouts();
+    }
+
+    function toggleDroidWeapon3Slot() {
+      droidUsingWeapon3 = !droidUsingWeapon3;
+      applyDroidSlotMode();
+    }
+
+    const arenaDebtState = {
+      currentDebt: 0,
+      totalPaidOff: 0,
+      modifications: []
+    };
+
+    function renderArenaDebtAndBounty() {
+      const bountyRating = Math.floor(arenaDebtState.currentDebt / 10000);
+      const balanceEl = document.getElementById("debt-balance-display");
+      const owedBoxEl = document.getElementById("debt-owed-box-val");
+      const owedSubEl = document.getElementById("debt-owed-sub");
+      const bountyValEl = document.getElementById("bounty-rating-val");
+      const bountySubEl = document.getElementById("bounty-payoff-sub");
+
+      if (balanceEl) {
+        balanceEl.textContent = `Debt Owed: ${arenaDebtState.currentDebt.toLocaleString()} cr`;
+      }
+      if (owedBoxEl) {
+        owedBoxEl.textContent = `${arenaDebtState.currentDebt.toLocaleString()} cr`;
+      }
+      if (owedSubEl) {
+        owedSubEl.textContent = `Paid: ${arenaDebtState.totalPaidOff.toLocaleString()} cr`;
+      }
+      if (bountyValEl) {
+        bountyValEl.textContent = String(bountyRating);
+      }
+      if (bountySubEl) {
+        bountySubEl.textContent = `Debt: ${arenaDebtState.currentDebt.toLocaleString()} cr (+1/10k)`;
+      }
+    }
+
+    function recordDebtModification(label, amount) {
+      if (!amount || amount <= 0) return;
+      arenaDebtState.currentDebt += amount;
+      arenaDebtState.modifications.push({
+        label,
+        amount,
+        at: new Date().toISOString()
+      });
+      renderArenaDebtAndBounty();
+    }
+
+    function applyDebtPayment() {
+      const input = document.getElementById("debt-payoff-input");
+      if (!input) return;
+      const payment = Math.max(0, parseInt(input.value, 10) || 0);
+      if (payment <= 0) return;
+      const applied = Math.min(payment, arenaDebtState.currentDebt);
+      arenaDebtState.currentDebt -= applied;
+      arenaDebtState.totalPaidOff += payment;
+      input.value = "";
+      renderArenaDebtAndBounty();
+    }
+
+    function populateTalentDropdowns() {
+      for (let i = 1; i <= 4; i++) {
+        const sel = document.getElementById(`select-talent${i}`);
+        const descEl = document.getElementById(`talent-desc-${i}`);
+        const badgeEl = document.getElementById(`talent-type-${i}`);
+        if (!sel || !descEl || !badgeEl) continue;
+
+        sel.innerHTML = "";
+        TALENT_CATALOG.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = t.name;
+          sel.appendChild(opt);
+        });
+
+        const syncTalent = () => {
+          const chosen = TALENT_CATALOG.find((t) => t.id === sel.value) || TALENT_CATALOG[0];
+          descEl.textContent = chosen.effect;
+          badgeEl.textContent = chosen.activation;
+          updateVitalsAndThresholds();
+          updateWeaponLinkedReadouts();
+        };
+
+        sel.addEventListener("change", () => {
+          refreshAllTalentDropdownOptions();
+          syncTalent();
+        });
+        syncTalent();
+      }
+    }
+
+    function refreshWeaponDropdownOptions(selectEl) {
+      if (!selectEl) return;
+      const arch = getCurrentArchetype();
+      const isSlot3 = selectEl.id === "select-weapon3";
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = "";
+      GEAR_CATALOG.weapon.forEach((item) => {
+        if (item.droidSlot3Only && !isSlot3) {
+          return;
+        }
+        if (isSlot3 && item.id !== "" && !item.droidSlot3Only) {
+          return;
+        }
+        if (item.archetypeOnly && arch !== item.archetypeOnly) {
+          return;
+        }
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.name;
+        selectEl.appendChild(opt);
+      });
+      const stillExists = Array.from(selectEl.options).some((o) => o.value === prevVal);
+      selectEl.value = stillExists ? prevVal : "";
+    }
+
+    function refreshEquipmentDropdownOptions(selectEl) {
+      if (!selectEl) return;
+      const arch = getCurrentArchetype();
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = "";
+      GEAR_CATALOG.equipment.forEach((item) => {
+        if (item.archetypeOnly && arch !== item.archetypeOnly) {
+          return;
+        }
+        if (item.nonDroidOnly && arch === "Droid") {
+          return;
+        }
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.name;
+        selectEl.appendChild(opt);
+      });
+      const stillExists = Array.from(selectEl.options).some((o) => o.value === prevVal);
+      selectEl.value = stillExists ? prevVal : "";
+    }
+
+    function refreshAllWeaponDropdowns() {
+      ["select-weapon1", "select-weapon2", "select-weapon3"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const oldVal = el.value;
+        refreshWeaponDropdownOptions(el);
+        if (oldVal !== el.value) {
+          const slotKey = id.replace("select-", "");
+          syncSlotAndModDropdowns(slotKey);
+        }
+      });
+    }
+
+    function populateGearDropdowns() {
+      SLOT_CONFIGS.forEach((cfg) => {
+        const selectEl = document.getElementById(cfg.selectId);
+        if (!selectEl) return;
+        if (cfg.type === "weapon") {
+          refreshWeaponDropdownOptions(selectEl);
+        } else if (cfg.type === "equipment") {
+          refreshEquipmentDropdownOptions(selectEl);
+        } else {
+          selectEl.innerHTML = "";
+          GEAR_CATALOG[cfg.type].forEach((item) => {
+            const opt = document.createElement("option");
+            opt.value = item.id;
+            opt.textContent = item.name;
+            selectEl.appendChild(opt);
+          });
+        }
+        selectEl.addEventListener("change", () => {
+          const pickedItem = getItemById(cfg.type, selectEl.value);
+          if (pickedItem && pickedItem.id && pickedItem.price) {
+            recordDebtModification(`Purchase (${cfg.label}): ${pickedItem.name.split(" [Arena Price:")[0]}`, pickedItem.price);
+          }
+          syncSlotAndModDropdowns(cfg.key);
+          if (cfg.type === "armor" || cfg.type === "equipment") {
+            if (data.arenaDebt) {
+            arenaDebtState.currentDebt = Number(data.arenaDebt.currentDebt) || 0;
+            arenaDebtState.totalPaidOff = Number(data.arenaDebt.totalPaidOff) || 0;
+            arenaDebtState.modifications = Array.isArray(data.arenaDebt.modifications) ? data.arenaDebt.modifications : [];
+          }
+          renderArenaDebtAndBounty();
+          refreshAllSkillDice();
+          }
+        });
+      });
+    }
+
+    function syncSlotAndModDropdowns(slotKey, restoredModArray = null) {
+      const cfg = SLOT_CONFIGS.find((c) => c.key === slotKey);
+      if (!cfg) return;
+
+      const selectEl = document.getElementById(cfg.selectId);
+      const item = getItemById(cfg.type, selectEl.value);
+      const hpCount = item.hp || 0;
+
+      if (cfg.statsId && document.getElementById(cfg.statsId)) {
+        const priceTag = item.price ? ` • Price: ${item.price.toLocaleString()} cr` : "";
+        document.getElementById(cfg.statsId).textContent = `${item.summary}${priceTag}`;
+      }
+      document.getElementById(cfg.badgeId).textContent = `${hpCount} HP`;
+      document.getElementById(cfg.modCountId).textContent = `${hpCount} Mod ${hpCount === 1 ? "Slot" : "Slots"}`;
+      document.getElementById(cfg.modTitleId).textContent =
+        item.id ? `${cfg.label} Mods (${item.name.split(" (")[0]})` : `${cfg.label} Mods`;
+
+      const existing = Array.isArray(restoredModArray) ? restoredModArray : (selectedModsBySlot[slotKey] || []);
+      const nextMods = [];
+      for (let i = 0; i < hpCount; i++) {
+        nextMods.push(existing[i] || "");
+      }
+      selectedModsBySlot[slotKey] = nextMods;
+
+      const modListEl = document.getElementById(cfg.modListId);
+      modListEl.innerHTML = "";
+
+      if (hpCount === 0) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "empty-mod-note";
+        emptyDiv.textContent = `0 Hard Points — select ${cfg.label} with HP to unlock mod dropdowns.`;
+        modListEl.appendChild(emptyDiv);
+        if (cfg.type === "weapon") updateWeaponLinkedReadouts();
+        if (cfg.type === "armor") updateVitalsAndThresholds();
+        return;
+      }
+
+      for (let i = 0; i < hpCount; i++) {
+        const row = document.createElement("div");
+        row.className = "mod-slot-row";
+
+        const top = document.createElement("div");
+        top.className = "mod-slot-top";
+        top.innerHTML = `<span>${cfg.label} Mod ${i + 1} of ${hpCount}</span><span>1 HP</span>`;
+
+        const modSelect = document.createElement("select");
+        modSelect.className = "mod-select";
+        modSelect.setAttribute("aria-label", `${cfg.label} Mod Slot ${i + 1}`);
+
+        MOD_CATALOG[cfg.type].forEach((modItem) => {
+          const opt = document.createElement("option");
+          opt.value = modItem.id;
+          opt.textContent = modItem.price ? `${modItem.name} [${modItem.price.toLocaleString()} cr]` : modItem.name;
+          modSelect.appendChild(opt);
+        });
+
+        modSelect.value = nextMods[i] || "";
+
+        const effectLine = document.createElement("div");
+        effectLine.className = "mod-effect-text";
+        const initialMod = getModById(cfg.type, modSelect.value);
+        effectLine.textContent = initialMod.id
+          ? `${initialMod.effect} (Price: ${(initialMod.price || 0).toLocaleString()} cr)`
+          : "No mod installed.";
+
+        modSelect.addEventListener("change", () => {
+          selectedModsBySlot[slotKey][i] = modSelect.value;
+          const chosenMod = getModById(cfg.type, modSelect.value);
+          effectLine.textContent = chosenMod.id
+            ? `${chosenMod.effect} (Price: ${(chosenMod.price || 0).toLocaleString()} cr)`
+            : "No mod installed.";
+          if (chosenMod.id) {
+            recordDebtModification(`Mod (${cfg.label}): ${chosenMod.name}`, chosenMod.price || 0);
+          }
+          if (cfg.type === "weapon") {
+            updateWeaponLinkedReadouts();
+          }
+          if (cfg.type === "armor") {
+            updateVitalsAndThresholds();
+          }
+          if (cfg.type === "equipment" || cfg.type === "armor") {
+            updateEquipmentAndArmorFullDescriptions();
+    renderArenaDebtAndBounty();
+          }
+        });
+
+        row.appendChild(top);
+        row.appendChild(modSelect);
+        row.appendChild(effectLine);
+        modListEl.appendChild(row);
+      }
+
+      if (cfg.type === "weapon") {
+        updateWeaponLinkedReadouts();
+      }
+      if (cfg.type === "armor") {
+        updateVitalsAndThresholds();
+      }
+      if (cfg.type === "equipment" || cfg.type === "armor") {
+        updateEquipmentAndArmorFullDescriptions();
+      }
+    }
+
+    // Narrative Dice Pool & Skill Track
+    const INACTIVE_DIAMOND_SVG = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="12,1.2 22.8,12 12,22.8 1.2,12" fill="#dfe4ec" stroke="#8b95a5" stroke-width="1.8" />
+      </svg>
+    `;
+
+    const ABILITY_DIAMOND_SVG = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="12,1.2 22.8,12 12,22.8 1.2,12" fill="#2d8a4e" stroke="#1d5e34" stroke-width="1.8" />
+      </svg>
+    `;
+
+    const PROFICIENCY_DIE_SVG = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="12,1.2 21.3,6.6 21.3,17.4 12,22.8 2.7,17.4 2.7,6.6" fill="#f0b917" stroke="#9e7400" stroke-width="1.8" />
+      </svg>
+    `;
+
+    const skillState = {};
+
+    function renderSkillRowDice(skillName) {
+      const entry = skillState[skillName];
+      if (!entry) return;
+      const charRating = getCharValue(entry.char);
+      const skillRank = entry.rank;
+      const poolSize = Math.max(charRating, skillRank);
+      const yellowCount = skillRank;
+
+      entry.buttons.forEach((btn, idx) => {
+        const slotNum = idx + 1;
+        btn.classList.remove("proficiency", "ability", "inactive-pool");
+        if (slotNum <= yellowCount) {
+          btn.classList.add("proficiency");
+          btn.setAttribute("aria-pressed", "true");
+          btn.innerHTML = PROFICIENCY_DIE_SVG + '<span class="die-num">' + slotNum + '</span>';
+        } else if (slotNum <= poolSize) {
+          btn.classList.add("ability");
+          btn.setAttribute("aria-pressed", "false");
+          btn.innerHTML = ABILITY_DIAMOND_SVG + '<span class="die-num">' + slotNum + '</span>';
+        } else {
+          btn.classList.add("inactive-pool");
+          btn.setAttribute("aria-pressed", "false");
+          btn.innerHTML = INACTIVE_DIAMOND_SVG + '<span class="die-num">' + slotNum + '</span>';
+        }
+      });
+    }
+
+    function refreshAllSkillDice() {
+      Object.keys(skillState).forEach(renderSkillRowDice);
+      updateWeaponLinkedReadouts();
+      updateVitalsAndThresholds();
+    }
+
+    document.querySelectorAll(".skill-list[data-skills]").forEach((listEl) => {
+      const skills = JSON.parse(listEl.getAttribute("data-skills"));
+      skills.forEach((skill) => {
+        const row = document.createElement("div");
+        row.className = "skill-row";
+
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "skill-name-wrap";
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "career-check";
+        check.setAttribute("aria-label", "Career " + skill.name);
+        check.addEventListener("change", () => {
+          skillState[skill.name].career = check.checked;
+        });
+
+        const label = document.createElement("span");
+        label.className = "skill-label";
+        label.textContent = skill.name;
+
+        const tag = document.createElement("span");
+        tag.className = "char-tag";
+        tag.textContent = skill.char;
+
+        const weaponBadge = document.createElement("span");
+        weaponBadge.className = "equipped-weapon-tag";
+        weaponBadge.style.display = "none";
+
+        nameWrap.appendChild(check);
+        nameWrap.appendChild(label);
+        nameWrap.appendChild(tag);
+        nameWrap.appendChild(weaponBadge);
+
+        const diceGroup = document.createElement("div");
+        diceGroup.className = "rank-dice-group";
+        diceGroup.setAttribute("role", "group");
+        diceGroup.setAttribute("aria-label", skill.name + " dice ranks 1 to 5");
+
+        const buttons = [];
+        skillState[skill.name] = {
+          rank: 0,
+          career: false,
+          char: skill.char,
+          buttons,
+          checkEl: check,
+          rowEl: row,
+          weaponBadgeEl: weaponBadge
+        };
+
+        for (let level = 1; level <= 5; level++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "die-btn";
+          btn.dataset.level = String(level);
+          btn.setAttribute("aria-label", skill.name + " rank " + level);
+
+          btn.addEventListener("click", () => {
+            const currentRank = skillState[skill.name].rank;
+            skillState[skill.name].rank = currentRank === level ? level - 1 : level;
+            renderSkillRowDice(skill.name);
+            updateWeaponLinkedReadouts();
+          });
+
+          buttons.push(btn);
+          diceGroup.appendChild(btn);
+        }
+
+        row.appendChild(nameWrap);
+        row.appendChild(diceGroup);
+        listEl.appendChild(row);
+        renderSkillRowDice(skill.name);
+      });
+    });
+
+    document.querySelectorAll("input[data-char]").forEach((input) => {
+      input.addEventListener("input", refreshAllSkillDice);
+      input.addEventListener("change", refreshAllSkillDice);
+    });
+
+    // Portrait image upload & clear
+    const portraitInput = document.getElementById("portrait-input");
+    const portraitDropzone = document.getElementById("portrait-dropzone");
+    const portraitPreview = document.getElementById("portrait-preview");
+
+    portraitInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        portraitPreview.src = e.target.result;
+        portraitDropzone.classList.add("has-image");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function clearPortrait() {
+      portraitInput.value = "";
+      portraitPreview.src = "";
+      portraitDropzone.classList.remove("has-image");
+    }
+
+    // Save / Load JSON functionality
+    function exportCharacterJSON() {
+      const fields = {};
+      document.querySelectorAll("[data-save]").forEach((el) => {
+        fields[el.getAttribute("data-save")] = el.value;
+      });
+
+      const skills = {};
+      Object.entries(skillState).forEach(([name, data]) => {
+        skills[name] = { rank: data.rank, career: data.career };
+      });
+
+      const payload = {
+        version: "rebellion-swrpg-v26",
+        savedAt: new Date().toISOString(),
+        fields,
+        mods: selectedModsBySlot,
+        arenaDebt: arenaDebtState,
+        skills,
+        portraitDataUrl: portraitDropzone.classList.contains("has-image") ? portraitPreview.src : ""
+      };
+
+      const safeName = (fields.charName || "rebellion-character")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, "-");
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${safeName || "rebellion-character"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("json-load-input").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.fields) {
+            Object.entries(data.fields).forEach(([key, val]) => {
+              const el = document.querySelector(`[data-save="${key}"]`);
+              if (el) el.value = val;
+            });
+          }
+          SLOT_CONFIGS.forEach((cfg) => {
+            const savedMods = data.mods && Array.isArray(data.mods[cfg.key]) ? data.mods[cfg.key] : [];
+            syncSlotAndModDropdowns(cfg.key, savedMods);
+          });
+          if (data.skills) {
+            Object.entries(data.skills).forEach(([name, sData]) => {
+              if (skillState[name]) {
+                skillState[name].rank = Number(sData.rank) || 0;
+                skillState[name].career = Boolean(sData.career);
+                skillState[name].checkEl.checked = skillState[name].career;
+              }
+            });
+          }
+          if (data.portraitDataUrl) {
+            portraitPreview.src = data.portraitDataUrl;
+            portraitDropzone.classList.add("has-image");
+          } else {
+            clearPortrait();
+          }
+          refreshAllSkillDice();
+        } catch (err) {
+          alert("Could not load character JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    });
+
+    function resetSheet() {
+      if (!confirm("Clear all fields, slots, portrait, and skill ranks?")) return;
+      document.querySelectorAll("[data-save]").forEach((el) => {
+        if (el.hasAttribute("data-char")) el.value = "2";
+        else if (el.id === "vital-wounds-cur" || el.id === "vital-strain-cur") el.value = "0";
+        else el.value = "";
+      });
+      SLOT_CONFIGS.forEach((cfg) => {
+        document.getElementById(cfg.selectId).value = "";
+        syncSlotAndModDropdowns(cfg.key, []);
+      });
+      Object.values(skillState).forEach((s) => {
+        s.rank = 0;
+        s.career = false;
+        s.checkEl.checked = false;
+      });
+      arenaDebtState.currentDebt = 0;
+      arenaDebtState.totalPaidOff = 0;
+      arenaDebtState.modifications = [];
+      renderArenaDebtAndBounty();
+      clearPortrait();
+      refreshAllSkillDice();
+    }
+
+    populateTalentDropdowns();
+    const archSelect = document.getElementById("char-archetype");
+    if (archSelect) archSelect.addEventListener("change", syncArchetypeControls);
+    populateGearDropdowns();
+    SLOT_CONFIGS.forEach((cfg) => syncSlotAndModDropdowns(cfg.key, []));
+    updateVitalsAndThresholds();
+    updateEquipmentAndArmorFullDescriptions();
+  </script>
+</body>
+</html>
